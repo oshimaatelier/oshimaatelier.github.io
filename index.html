@@ -4188,13 +4188,13 @@ if(confirmSendBtn) confirmSendBtn.addEventListener("click", function(){
   pendingSend.fields.forEach(function(f){ payload[f[0]] = f[1]; });
   if(pendingSend.senderName) payload.name = pendingSend.senderName;
   payload.email = pendingSend.senderEmail;
-  payload._replyto = pendingSend.senderEmail;
-  payload._subject = pendingSend.subject;
-  payload._template = "table";
-  payload._captcha = "false";
+  payload.access_key = "1b4aa2f1-bd47-43e8-b501-106491eb4147";
+  payload.subject = pendingSend.subject;
+  payload.replyto = pendingSend.senderEmail;
+  payload.from_name = "oshima atelier website";
   var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
   var timer = controller ? setTimeout(function(){ controller.abort(); }, 20000) : null;
-  fetch("https://formsubmit.co/ajax/75b2b2a266de2c2b3e91ebc3e25bce50", {
+  fetch("https://api.web3forms.com/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify(payload),
