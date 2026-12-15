@@ -1549,21 +1549,15 @@
      のみ、2行目 = カテゴリー, 年数。両行とも同じ大きさ・色)。
      ↗ マークは置かない。タイトルは左下の言語選択に合わせて
      その言語だけを表示する (.kg-jp / .kg-en で出し分け)。
-     index のホバー (マウス操作時のみ): 詳細ページのある作品は
-     画像がその作品の図面に切り替わる。詳細ページのない作品
-     (柴又 / N Studio / 門扉) は通常時、画像の中央に「WIP」を
-     重ね、ホバーで写真だけが消えて白地になり、「WIP」は同じ
-     位置に残ったまま、その下に小さく「設計中」が出る
-     (携帯版はタップで出す)。外部リンク (AS公式サイト) の
-     作品も同じ作りで、通常時は画像の中央にリンク先のロゴ
-     「AS」を重ね、ホバーで写真だけが消えて白地になり、
-     「AS」は同じ位置に残ったまま、その下に小さく下線なしの
-     「公式サイト ↗」だけが出る。その文字自体をホバーすると
-     他と同じグレーになり、押すと確認を挟まずそのまま AS
-     公式サイトへ飛ぶ (携帯版は1回目のタップで
-     「公式サイト ↗」を出し、もう一度押すとそのまま飛ぶ)。
-     「設計中」「公式サイト ↗」の大きさとフォントは画像下の
-     キャプション (.ix-line) と同じにする。
+     index のホバー (マウス操作時のみ): 詳細ページのある最初の
+     5作品は画像がその作品の図面に切り替わり、押すと詳細へ行く。
+     WIP 3作品と AS 4作品は通常時、画像に文字を重ねず、ホバーで
+     写真だけが消えて白地になり、黒文字の「WIP」/「AS」だけが
+     出る。押すと拡大表示へ行き、カテゴリー内だけを矢印で
+     移動できる (WIP はテキスト欄に「設計中」、AS はテキスト欄に
+     外部リンク「AS」。AS の横に外部リンクマークを付ける)。
+     AS 4作品はタイトルの横に普通の大きさで「(AS)」を付ける。
+     学生の頃の3作品も押すと拡大表示で、3作品内を矢印で移動する。
      news: 画像ボックスも index と全く同じ大きさ・位置にし、
      画像はトリミングせず全体表示 (object-fit:contain)。
      枠線は使わず、PC・携帯とも画像ボックス全体の背景を
@@ -1595,6 +1589,12 @@
   .news-scroll::-webkit-scrollbar{ display:none; width:0; height:0; }
   .news-scroll .rd-sec{ margin-bottom:0; }
   .ix-grid, .news-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:var(--grid-row-gap) var(--grid-gap); align-items:start; }
+  /* index の項目分けの横線: グリッドの列構成・列間・行間は変えず、
+     線だけを全列分 (1列目の画像の左端から最終列の画像の右端まで)
+     に引く。太さ・色は作品詳細や info と同じ .5px / #111111。
+     線の上下はどちらも行間 (--grid-row-gap) 分だけ空け、線自体の
+     .5px は下マージンで相殺して、線が上下の空きの真ん中に来る */
+  .ix-divider{ grid-column:1 / -1; height:0; border-top:.5px solid #111111; margin-bottom:-.5px; }
   /* info「お知らせ」: 中央2列分の中に news のカードを全件、
      2列で入れる。見える範囲は2行分で切らず、他のペインと
      同じく中央列 (.info-panes) 自体がスクロールする。
@@ -1663,48 +1663,33 @@
      差し替え側も写真と全く同じボックス内に収める */
   .ix-alt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#ffffff; opacity:0; transition:opacity .3s ease; pointer-events:none; }
   .ix-alt img{ display:block; width:100%; height:100%; object-fit:contain; }
-  /* AS作品と詳細ページのない作品 (WIP): 通常時は写真の中央に
-     「AS」/「WIP」の文字を重ねる (書体・大きさ・色は共通。
-     画像の中央は明るい面のため黒文字で読める)。
-     ホバー (PC) / タップ (携帯版、.is-as-open / .is-designing)
-     では写真だけが消えて白地になり、マークは通常時と寸分
-     違わず同じ位置 (画像の中央) に残ったまま、その下に
-     小さく「公式サイト ↗」/「設計中」だけが出る。下線も
-     黒い帯もボタンとしての背景も付けず、文字だけを置く
-     (白地はページの地色そのもの)。その文字の上端はマークの
-     行ボックスの下端 (中央 + --ix-mark-size / 2) から 10px 下に
-     置き、マークの位置は出し入れで一切動かさない。大きさと
-     フォントは画像下のキャプション (.ix-line: 12.5px / 1.45、
-     携帯版 10.5px) と同じにする。その文字自体をホバーした
-     ときだけ、他と同じグレー (#a3a3a3) になる。AS作品の
-     押す動作はカード全体のリンクが担い、確認を挟まずそのまま
-     AS 公式サイトを新しいタブで開くため、リンクの中に
-     押せる要素は入れない */
+  /* WIP / AS作品: 通常時は画像に文字を重ねず、ホバーで
+     写真だけが消えて白地になり、黒文字の「WIP」/「AS」だけが
+     画像の中央に出る。押すとどちらも拡大表示へ行き
+     (WIP は3作品、AS は4作品のグループで矢印移動)、
+     AS の外部リンクは拡大表示のテキスト欄に置くため、
+     画像の上には外部リンクのマークを置かない */
   .ix-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:var(--ix-mark-size);
-    line-height:1; letter-spacing:.01em; color:#111111;
+    line-height:1; letter-spacing:.01em; color:#111111; opacity:0;
+    transition:opacity .3s ease;
     pointer-events:none; }
-  .ix-mark-sub{ position:absolute; left:50%; top:calc(50% + var(--ix-mark-size) / 2 + 10px);
-    transform:translateX(-50%); white-space:nowrap; text-align:center;
-    background:none; color:#111111; font-family:inherit;
-    font-size:12.5px; line-height:1.45;
-    opacity:0; transition:opacity .3s ease; }
-  @media (hover:hover) and (pointer:fine){
-    .ix-mark-sub:hover{ color:#a3a3a3; }
-  }
+  /* AS作品は index のタイトルの横に、タイトルと全く同じ
+     大きさ・色で「 (AS)」を付ける (上付きにはしない)。
+     日英でタイトルが分かれる作品は、表示中のタイトル自体の
+     直後に付くよう .kg-jp / .kg-en の中へそれぞれ入れる
+     (外に1つだけ置くと、隠れている言語側の後ろにある形になり
+     日本語表示でタイトル横に見えない) */
+  .ix-as-mark{ color:inherit; }
   @media (hover:hover) and (pointer:fine){
     .ix-card:hover .ix-main, .ix-card:focus-visible .ix-main{ opacity:0; }
     .ix-card:hover .ix-alt, .ix-card:focus-visible .ix-alt{ opacity:1; }
-    /* 拡大表示のみの作品 (空（カラ） / 4 windows / 支えられた記憶) は
-       差し替え画像を持たないため、ホバーで写真を消さず、
-       キャプションがグレーになるだけにする (.ix-card:hover .ix-line) */
+    /* 学生の頃の3作品は差し替え画像を持たないため、ホバーで
+       写真を消さず、キャプションがグレーになるだけにする */
     .ix-card.ix-zoomonly:hover .ix-main, .ix-card.ix-zoomonly:focus-visible .ix-main{ opacity:1; }
-    /* AS作品と WIP 作品はホバーで写真だけが消えて白地になり、
-       マーク (「AS」/「WIP」) は同じ位置に残ったまま、その下に
-       「公式サイト ↗」/「設計中」が出る
-       (写真を消すのは上の .ix-card:hover .ix-main の共通指定のまま) */
-    .ix-card--as:hover .ix-mark-sub, .ix-card--as:focus-visible .ix-mark-sub,
-    .ix-card--wip:hover .ix-mark-sub, .ix-card--wip:focus-visible .ix-mark-sub{ opacity:1; }
+    /* WIP / AS作品はホバーで写真が消えた白地に黒文字だけが出る */
+    .ix-card--wip:hover .ix-mark, .ix-card--wip:focus-visible .ix-mark,
+    .ix-card--as:hover .ix-mark, .ix-card--as:focus-visible .ix-mark{ opacity:1; }
   }
   .ix-card:hover .ix-line, a.news-card:hover .news-line{ color:#a3a3a3; }
   @media(max-width:1024px){ .ix-grid, .news-grid{ grid-template-columns:repeat(3,1fr); } }
@@ -2163,7 +2148,7 @@
   }
 
   /* ===== 画像拡大表示 (詳細を持たない作品を index / トップで
-     クリックしたときに開く単独表示。JS の data-zoom 参照。
+     クリックしたときに開く拡大表示。JS の data-zoom-group 参照。
      作品詳細のグリッド画像は詳細画面のままの全画面表示
      .view-detail.is-zoom で開く) =====
      デザインは作品詳細の全画面表示と全く同じにする
@@ -2172,50 +2157,28 @@
      本来の比率・画角のまま写真、左下に言語選択、右上は
      「close」の文字のみ (×印は置かない)。白地は画面上端まで
      敷き、背後の index / トップの画像がヘッダーの文字に
-     被らないようにする。1点だけの表示のため前後の矢印・
-     カウンターは出さず、Esc / ヘッダー右上の close /
-     写真の範囲のクリックで閉じる */
+     被らないようにする。カテゴリーごとのグループ表示では
+     表示範囲中央の前後の矢印とカウンターでグループ内だけを
+     移動でき、Esc / ヘッダー右上の close で閉じる */
   html:has(#lightbox:not([hidden])) .sixa-brand{ white-space:nowrap; }
-  /* ===== 拡大表示中の写真クレジット (.lb-credit) =====
-     ヘッダー右上の close の左に置く。要素はヘッダーバー
-     (.sixa-bar) の中、close ボタンと組にした
-     .sixa-lb-right の子として通常の流れで並べる
-     (position:absolute や画面下端からの計算には頼らない:
-     右下配置では写真の高さに押されて表示範囲の下へ落ち、
-     ユーザーの画面で見えなかったため)。組全体の表示は
-     close と全く同じ :has 条件で切り替える (close が
-     ユーザーの画面で表示できているのと同じ条件)。
-     組の中ではクレジットが close の左に gap を空けて並び、
-     close の右端は従来どおり画面右端から --edge-offset
-     (.sixa-bar の右余白) に一致する。
-     文字は小さく (ヘッダー文字の .68 倍) し、ベースラインを
-     close の文字と揃える。中身はカウンターを更新するのと
-     同じ JS (lbShow / lbCloseFn) が textContent だけで
-     切り替え、表示は CSS の :empty で textContent に連動
-     させる: 文字が入っていれば必ず出て、空 (クレジットの
-     無い写真と単独表示 (.lb-single)) では要素自体が出ない。
-     display を JS で付け外しする作りはやめた (付け外しの
-     取り違えで、文字が入っているのにユーザーの画面でだけ
-     出ない食い違いが起きていたため)。撮影者名は各写真の
-     data-photo 属性から読む (lbCreditOf 参照。ファイル名
-     には依存しない)。
-     フォントの大きさは、ヘッダー文字
-     (clamp(21px,1.6vw,27px)) に .68 倍を掛けた値を
-     素の clamp() で直接書く (calc(clamp() * 倍率) の
-     形は使わない) */
-  /* クレジットは「close」の文字とベースラインを揃える */
-  .sixa-lb-right{ display:none; flex:none; align-items:baseline; gap:1.2em; }
-  html:has(#lightbox:not([hidden])) .sixa-lb-right{ display:flex; }
-  /* 詳細の全画面表示 (.is-zoom) 中はヘッダーの close の組は
-     出さない (#lightbox が開いていないため自動で隠れる):
-     全画面中は右上に「close」の文字 (.sixa-zoomx) が出て、クレジットは
-     写真の外 (表示範囲の下の行 .ni-zoombar) の横方向の中央に小さく置く */
-  .lb-credit{ display:block;
-    font-size:clamp(14.28px,1.088vw,18.36px);
-    line-height:1.3;
-    white-space:nowrap; color:#111111; pointer-events:none; }
-  .lb-credit:empty{ display:none; }
-  @media(max-width:760px){ .sixa-lb-right{ gap:.8em; } .lb-credit{ font-size:17.68px; } }
+  /* ===== 拡大表示中の写真クレジット =====
+     作品詳細の拡大表示 (.view-detail.is-zoom) と全く同じ位置・
+     大きさにする: ヘッダー右上 (close の左) には置かず、
+     写真の外・表示範囲の下の行 (.ni-zoombar、第3行・
+     第2〜4列) の横方向の中央 (写真の中央ライン) に、
+     「photo: 名前」の形でとても小さく (11px) 置く。
+     行と文字の指定は詳細と共通の .lb-ni を併記した規則
+     (.ni-zoombar / .ni-zoom-credit) がそのまま決めるため、
+     ここに拡大表示専用のクレジット指定は置かない。
+     中身はカウンターを更新するのと同じ JS
+     (lbShow / lbCloseFn) が #lbZoomCredit の textContent
+     だけで切り替え、撮影者の無い写真と単独表示
+     (.lb-single) では空になって文字は出ない。撮影者名は
+     各写真の data-photo 属性から読む (lbCreditOf 参照)。
+     右上は close の文字だけが残り、右端は従来どおり
+     画面右端から --edge-offset に一致する。
+     携帯版でも位置は変えない: 下の携帯ブロックで
+     .ni-zoombar を写真の下・横方向の中央に出す */
   /* 単独表示 (index の3点・トップの詳細を持たない作品) も、
      作品詳細の全画面表示 (.view-detail.is-zoom) と全く同じ
      デザインにする: 中身は詳細と同じ .ni の4列グリッド
@@ -2237,6 +2200,19 @@
      せず、詳細と同じ黒にする */
   .lb{ position:fixed; inset:0; z-index:100; background:#ffffff; }
   .lb[hidden]{ display:none; }
+  /* 拡大表示のテキスト欄: カテゴリー, 年数の下に、WIP は
+     「設計中」、AS は外部リンク「AS」を出す。AS の横には
+     外部リンクマーク (四角から矢印が出る形) を、文字と
+     同じ高さ (1em) で付ける。下線は引かず、「AS」の文字も
+     マークも全て青 (--link) にする (ホバーでも青のまま)。
+     無い作品では要素自体を出さない */
+  .lb-note:empty{ display:none; }
+  a.lb-ext{ text-decoration:none; color:var(--link); }
+  a.lb-ext:hover{ color:var(--link); text-decoration:none; }
+  .lb-ext-icon{ display:inline-block; width:1em; height:1em;
+    margin-left:.3em; vertical-align:-.14em; overflow:visible; }
+  .lb-ext-icon path{ fill:none; stroke:currentColor; stroke-width:1.1;
+    stroke-linecap:round; stroke-linejoin:round; }
   /* .ni の左右余白は .page の余白 (12px) を差し引いた値だが、
      .lb は画面いっぱいに敷くため、詳細と同じ画面端からの
      距離になるよう --edge-offset そのものにする */
@@ -2258,25 +2234,49 @@
       margin-bottom:0; padding:0; }
     .lb-ni .ni-zoom{ display:flex !important; grid-column:1; grid-row:3;
       margin-bottom:0; border-left:0; border-right:0; }
-    .lb-ni .ni-zoombar{ display:none !important; }
+    /* クレジットは携帯版でも PC・作品詳細の拡大表示と同じく
+       写真の下・横方向の中央に、同じ小さい文字 (11px、
+       .ni-zoom-credit 共通指定) で置く。写真の表示範囲・
+       タイトル・テキストの位置を一切動かさないよう、
+       グリッドの行は増やさず、言語選択 (jp, en) と同じ
+       下のラインの帯の中に絶対配置する: 横は画面の中央
+       (写真の中央ライン)、縦は言語表記の行ボックス
+       (下端から --lang-pad 上・高さ clamp(21px,1.6vw,27px)
+       × 1.3) の上下中央にクレジットの行 (11px) の中心を
+       合わせる。空のときは文字が出ない */
+    .lb-ni .ni-zoombar{ display:flex !important; position:absolute;
+      left:0; right:0; justify-content:center;
+      bottom:calc(var(--lang-pad) + (clamp(21px,1.6vw,27px) * 1.3 - 11px) / 2); }
   }
-  /* ===== 拡大表示の前後矢印はヘッダー中央に置く =====
-     画像の両サイドの矢印は置かない。矢印の組 (.sixa-lbnav) は
-     ヘッダーバー (.sixa-bar) の中に絶対配置し、横は画面中央
-     (left:50% + translateX(-50%))、縦はヘッダー文字と完全に
-     同じ位置にする: バーの上余白 (padding-top と同じ値) から
-     ヘッダー文字の行ボックス (font-size × 1.3) と同じ高さの
-     帯の中で上下中央に置くため、矢印の中心と「oshima atelier」/
-     「close」の文字の中心が一致する。← と → は、その間に
-     縦の分数カウンター (.lb-frac) を挟んで gap で並べる。
-     表示は拡大表示が開いている間だけ
-     (:has 条件) で、単独表示 (.lb-single) では出さない */
-  .sixa-lbnav{ display:none; position:absolute; left:50%; top:clamp(16px,2vw,36px);
-    transform:translateX(-50%); height:calc(clamp(21px,1.6vw,27px) * 1.3);
-    align-items:center; justify-content:center; gap:2px; z-index:3; }
-  html:has(#lightbox:not([hidden])) .sixa-lbnav{ display:flex; }
-  html:has(#lightbox.lb-single:not([hidden])) .sixa-lbnav{ display:none; }
-  @media(max-width:760px){ .sixa-lbnav{ height:calc(26px * 1.3); } }
+  /* ===== 拡大表示の前後矢印は作品詳細の拡大表示と全く同じ =====
+     矢印・分数の組は詳細と同じ .ni-zoom-nav をそのまま使い、
+     詳細と同じく画像の表示範囲 (.ni-zoom = 3列分) の子として
+     置く: 横は表示範囲の中央 (画面中央ではない)、縦は
+     ヘッダーの文字と同じライン、大きさ・形・ホバー時の
+     グレーも詳細と同一 (.ni-zoom-nav / .lb-btn / .lb-arrow の
+     指定がそのまま効く)。タイトル左の戻る矢印も詳細と同じ
+     .ni-back をそのまま使い、位置・デザインを変えない
+     (押したときだけ、詳細の履歴戻りではなく拡大表示を閉じて
+     元の画面へ戻る)。単独表示 (.lb-single) では前後矢印の
+     組だけ出さない */
+  html:has(#lightbox.lb-single:not([hidden])) .lb-zoom-nav{ display:none; }
+  /* 拡大表示 (.lb: z-index:100) の矢印・戻る矢印は、詳細の
+     拡大表示と同じくヘッダーの文字のラインにあるが、詳細と
+     違い固定ヘッダー (.sixa-head: z-index:120) の下の層に
+     あるため、そのままでは透明なヘッダーバーの帯にクリックを
+     奪われて押せない。拡大表示中だけバーの空き部分は
+     クリックを通し、文字ボタン (oshima atelier / close) だけが
+     クリックを受けるようにする (見た目は一切変わらない) */
+  html:has(#lightbox:not([hidden])) .sixa-head,
+  html:has(#lightbox:not([hidden])) .sixa-bar{ pointer-events:none; }
+  html:has(#lightbox:not([hidden])) .sixa-head button{ pointer-events:auto; }
+  /* 携帯版は詳細の拡大表示自体が無く、表示範囲の中央に組を
+     置くと「oshima atelier」やタイトルに重なるため、従来どおり
+     作品タイトル (.ni-title) と同じラインの右端
+     (close の右端と一致) に置く */
+  @media(max-width:760px){ .lb-zoom-nav{ position:fixed; left:auto; right:var(--edge-offset);
+      top:var(--start-line); transform:none; height:calc(26px * 1.3); }
+    .lb-zoom-nav .lb-arrow{ width:34px; } }
   /* ===== 矢印の間のカウンターは数字を上下に置く (.lb-frac) =====
      ← と → が隣り合う間に、上に現在の番号・下に総数を
      分数的に置く。分数の棒 (横線) は引かない。組全体
@@ -2316,9 +2316,9 @@
      左右は全く同じ形を鏡像にし、色は currentColor で
      ホバー時のグレーにも連動する。大きさはヘッダーの
      文字の行ボックスに収まる幅にする */
-  /* 単独表示 (index の3点など data-zoom から開いたとき) は
+  /* 単独表示 (1点だけのとき) は
      矢印もカウンターも出さず、close だけで閉じる
-     (上の .lb-single 条件で .sixa-lbnav を隠す) */
+     (上の .lb-single 条件で .lb-zoom-nav を隠す) */
   .lb-arrow{ display:block; width:clamp(46px,4vw,56px); height:auto; overflow:visible; }
   .lb-arrow path{ fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
 
@@ -2445,27 +2445,10 @@
     html.at-page-end .info-bottom-links{ display:block; }
     html:has(#view-info.active):not(.at-page-end):not(.mobile-menu-open) .info-bottom-links{ display:none; }
     html:has(#lightbox:not([hidden])) .info-bottom-links{ display:none; }
-    /* index の WIP 作品は、タップで写真だけが消えて白地になり、
-       「WIP」の下に「設計中」が出る (もう一度タップで写真に
-       戻る。付け外しは JS)。PC のホバーと同じ見た目にする */
-    .ix-card.is-designing .ix-main{ opacity:0; }
-    .ix-card.is-designing .ix-mark-sub{ opacity:1; }
-    .ix-card.is-designing .ix-line{ color:#a3a3a3; }
-    /* AS作品と WIP 作品 (携帯版): マークの文字は PC と同じく
-       画像の中央に重ねて出し (カード幅に合わせて大きさを
-       画面幅に連動させる)、タップで写真だけが消えて白地に
-       なり、マークは同じ位置に残ったまま、その下に小さく
-       「公式サイト ↗」/「設計中」だけが出る (下線なし。
-       .is-as-open / .is-designing は JS が付け、同時に出るのは
-       1つだけ)。AS作品はもう一度押すと確認を挟まずそのまま
-       AS 公式サイトへ飛ぶ。下の小さい文字の大きさは携帯版の
-       キャプション (.ix-line: 10.5px) と同じにする */
+    /* index の WIP / AS作品 (携帯版): タップでそのまま拡大表示へ
+       行くため、タップで文字を出す中間状態は置かない。
+       マークの大きさだけカード幅に合わせて連動させる */
     .ix-media{ --ix-mark-size:clamp(20px,5.6vw,30px); }
-    .ix-mark-sub{ top:calc(50% + var(--ix-mark-size) / 2 + 8px);
-      font-size:10.5px; }
-    .ix-card--as.is-as-open .ix-main{ opacity:0; }
-    .ix-card--as.is-as-open .ix-mark-sub{ opacity:1; }
-    a.ix-card--as.is-as-open .ix-line{ color:#a3a3a3; }
     /* トップ (スマホのみ): 法則性を感じさせないランダム配置。
        周期式 (nth-child の繰り返し公式) は全て廃止し、全105点を
        nth-child(N) で1点ずつ指定する: 幅は 34%〜96% (画面幅に近い
@@ -2477,7 +2460,7 @@
        繰り返し・規則に見えないようにする。各点とも 幅 + 左インデント <= 97% に
        収め、.sixa-thumbs の overflow-x:clip と合わせて画面端から
        はみ出させない・横スクロールを作らない。並び順とタップ先
-       (data-open / data-zoom) は従来どおり変えない */
+       (data-open / data-zoom-group) は従来どおり変えない */
     /* 冒頭画像の上端は index の画像の上端 (素材開始ライン
        var(--start-line)) と寸分違わず揃える。
        作品詳細のタイトルの上端も同じラインに揃える
@@ -2776,10 +2759,9 @@
   <header class="sixa-head">
     <div class="sixa-bar">
       <span class="sixa-left"><button type="button" class="sixa-brand" data-nav="projects">oshima atelier</button><span class="sixa-ptitle" id="sixaPtitle"><span aria-hidden="true">, </span><span class="kg-jp" id="ptTitleJa"></span><span class="kg-en" id="ptTitleEn"></span></span></span>
-      <div class="sixa-lbnav" aria-label="画像送り"><button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="前の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button><span class="lb-frac" aria-hidden="true"><span id="lbCur">1</span><span id="lbTotal">1</span></span><button type="button" class="lb-btn lb-next" id="lbNext" aria-label="次の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M3 20 L69 20 M51 3 C54.5 11.5 60.5 17.8 69 20 C60.5 22.2 54.5 28.5 51 37" /></svg></button></div>
       <nav class="sixa-navtext" aria-label="メインナビゲーション"><button type="button" id="sixaIndex">index</button><span class="sixa-comma" aria-hidden="true">, </span><button type="button" class="sixa-info" id="sixaInfo">info</button><button type="button" class="sixa-menu" id="sixaMenu" aria-expanded="false" aria-controls="mobileMenu">info</button></nav>
       <button type="button" class="sixa-zoomx" id="sixaZoomX">close</button>
-      <span class="sixa-lb-right"><span class="lb-credit" id="lbCredit"></span><button type="button" class="sixa-close" id="sixaClose">close</button></span>
+      <button type="button" class="sixa-close" id="sixaClose">close</button>
     </div>
   </header>
 
@@ -2922,9 +2904,9 @@
         <button type="button" class="sx-thumb sx-s2" data-open="sendagi"><img src="./img-100.jpg" alt="千駄木の住宅, House in Sendagi, residence, 2019" /><span class="sx-caption"><span class="sx-line">千駄木の住宅<span class="sx-ten">, House in Sendagi</span></span><span class="sx-line">residence, 2019</span></span></button>
         <button type="button" class="sx-thumb sx-s1" data-open="59fu"><img src="./img-101.jpg" alt="59FU, cafe, gallery, 2022" /><span class="sx-caption"><span class="sx-line">59FU</span><span class="sx-line">cafe, gallery, 2022</span></span></button>
         <button type="button" class="sx-thumb sx-s2" data-open="sendagi"><img src="./img-102.jpg" alt="千駄木の住宅, House in Sendagi, residence, 2019" /><span class="sx-caption"><span class="sx-line">千駄木の住宅<span class="sx-ten">, House in Sendagi</span></span><span class="sx-line">residence, 2019</span></span></button>
-        <button type="button" class="sx-thumb sx-s3" data-zoom><img src="./img-103.jpg" alt="柴又のホテル, Hotel in Shibamata, hotel, 2025-" /><span class="sx-caption"><span class="sx-line">柴又のホテル<span class="sx-ten">, Hotel in Shibamata</span></span><span class="sx-line">hotel, 2025-</span></span></button>
-        <button type="button" class="sx-thumb sx-s2" data-zoom><img src="./img-104.jpg" alt="N Studio, photo studio, 2025-" /><span class="sx-caption"><span class="sx-line">N Studio</span><span class="sx-line">photo studio, 2025-</span></span></button>
-        <button type="button" class="sx-thumb sx-s2" data-zoom><img src="./img-105.jpg" alt="2つの家の門扉, Gate for Two Houses, exterior, 2024-" /><span class="sx-caption"><span class="sx-line">2つの家の門扉<span class="sx-ten">, Gate for Two Houses</span></span><span class="sx-line">exterior, 2024-</span></span></button>
+        <button type="button" class="sx-thumb sx-s3" data-zoom-group="wip"><img src="./img-103.jpg" alt="柴又のホテル, Hotel in Shibamata, hotel, 2025-" /><span class="sx-caption"><span class="sx-line">柴又のホテル<span class="sx-ten">, Hotel in Shibamata</span></span><span class="sx-line">hotel, 2025-</span></span></button>
+        <button type="button" class="sx-thumb sx-s2" data-zoom-group="wip"><img src="./img-104.jpg" alt="N Studio, photo studio, 2025-" /><span class="sx-caption"><span class="sx-line">N Studio</span><span class="sx-line">photo studio, 2025-</span></span></button>
+        <button type="button" class="sx-thumb sx-s2" data-zoom-group="wip"><img src="./img-133.jpg" alt="2つの家の門扉, Gate for Two Houses, exterior, 2024-" /><span class="sx-caption"><span class="sx-line">2つの家の門扉<span class="sx-ten">, Gate for Two Houses</span></span><span class="sx-line">exterior, 2024-</span></span></button>
       </div>
       <div class="sixa-bottom">
         <button type="button" class="sixa-backtotop" id="sixaTop">back to top</button>
@@ -3349,12 +3331,19 @@
 
   <!-- ======= index (「index」で開く) =======
        カテゴリータブ列は置かず、全プロジェクトをグリッドに表示する。
-       about の3点 (空（カラ） / 4 windows / 支えられた記憶) は
-       詳細ページはないが、クリックで拡大表示する (data-zoom)。
-       ホバーはキャプションがグレーになるだけで、差し替え表示は
-       出さない。AS区分の作品 (濱江段 / 米洲 /
-       N studio 2013 / V&A) と about の3点は images (トップ) には
-       表示せず、index にのみ表示する。
+       並びは項目分けにし、項目の間には画像の幅いっぱいの横線
+       (.ix-divider) を入れる: 竣工 (BATHHOUSE / 59FU / 千駄木の住宅)
+       → 横線 → プロジェクトとして終わったもの (弥彦村アート
+       プロジェクト / 辻堂の減築) → 横線 → WIP (柴又のホテル /
+       N Studio / 2つの家の門扉) → 横線 → ASの4作品 (濱江段 /
+       米洲 / N studio / V&A) → 横線 → 学生の頃の3作品
+       (支えられた記憶 / 4 windows / 空（カラ）)。項目名の文字は
+       置かず、横線だけで分ける。グリッドの列構成は変えない。
+       最初の5作品は押すと詳細ページへ。WIP 3作品・AS 4作品・
+       学生の頃の3作品は押すと拡大表示へ行き、カテゴリー内だけを
+       矢印で移動できる (data-zoom-group)。AS区分の作品 (濱江段 /
+       米洲 / N studio 2013 / V&A) と学生の頃の3点は images
+       (トップ) には表示せず、index にのみ表示する。
        グリッドは各プロジェクトの代表画像1点で、画像ボックスは
        4:3 に揃え、画像の下に2行キャプション (タイトル /
        カテゴリー, 年数) を置く。角丸 (フィレット) はかけない。
@@ -3365,18 +3354,12 @@
        index にも左下に言語選択を表示する。
        詳細ページのある作品はクリックで詳細へ。↗ マークは置かない。
        ホバーでは、詳細ページのある作品は画像が図面に切り替わる。
-       ページのない作品 (柴又 / N Studio / 門扉) は通常時、
-       画像の中央に「WIP」を重ね、ホバー (携帯版はタップ) で
-       写真だけが消えて白地になり、「WIP」は同じ位置に残った
-       まま、その下に小さく「設計中」が出る (index では
-       クリックしても拡大表示しない)。about の3点はグレー
-       表示のみ。AS公式サイトへ飛ぶ作品も同じ作りで、通常時は
-       画像の中央にリンク先のロゴ「AS」を重ね、ホバー
-       (携帯版は1回目のタップ) で「AS」は同じ位置に残ったまま、
-       その下に小さく下線なしの「公式サイト ↗」だけが出て、
-       押すと確認を挟まずそのまま飛ぶ。「設計中」
-       「公式サイト ↗」の大きさとフォントは画像下の
-       キャプションと同じにする。AS作品のリンク先はAS公式
+       WIP / AS作品は通常時、画像に文字を重ねず、ホバーで写真だけが
+       消えて白地になり、黒文字の「WIP」/「AS」だけが出る。
+       AS 4作品はタイトルの横に普通の大きさで「(AS)」を付ける。学生の頃の3点のホバーはキャプションが
+       グレーになるだけ。拡大表示のテキスト欄では、WIP は
+       「設計中」、AS は AS公式サイトへの外部リンク「AS」
+       (横に外部リンクマーク) を出す。AS作品のリンク先はAS公式
        サイトで実在を確認したものだけ: 濱江段=JUT COMPLEX、
        N studio=N PHOTO STUDIO、V&A=V&A Exhibition Road。
        米洲はAS公式サイトのトップページへリンクする -->
@@ -3386,18 +3369,22 @@
         <button type="button" class="ix-card" data-cat="residence renovation" data-open="bathhouse"><span class="ix-media"><img class="ix-main" src="./img-001.jpg" alt="BATHHOUSE" /><span class="ix-alt" aria-hidden="true"><img src="./img-122.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line">BATHHOUSE</span><span class="ix-line">residence, renovation, 2024</span></span></button>
         <button type="button" class="ix-card" data-cat="cafe gallery" data-open="59fu"><span class="ix-media"><img class="ix-main" src="./img-003.jpg" alt="59FU" /><span class="ix-alt" aria-hidden="true"><img src="./img-123.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line">59FU</span><span class="ix-line">cafe, gallery, 2022</span></span></button>
         <button type="button" class="ix-card" data-cat="residence" data-open="sendagi"><span class="ix-media"><img class="ix-main" src="./img-002.jpg" alt="千駄木の住宅" /><span class="ix-alt" aria-hidden="true"><img src="./img-124.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">千駄木の住宅</span><span class="kg-en">House in Sendagi</span></span><span class="ix-line">residence, 2019</span></span></button>
-        <button type="button" class="ix-card" data-cat="residence renovation" data-open="tsujido"><span class="ix-media"><img class="ix-main" src="./img-008.jpg" alt="辻堂の減築" /><span class="ix-alt" aria-hidden="true"><img src="./img-125.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">辻堂の減築</span><span class="kg-en">House Reduction in Tsujido</span></span><span class="ix-line">residence, renovation, 2020-22</span></span></button>
+        <div class="ix-divider" aria-hidden="true"></div>
         <button type="button" class="ix-card" data-cat="art-project" data-open="yahiko"><span class="ix-media"><img class="ix-main" src="./img-005.jpg" alt="弥彦村アートプロジェクト" /><span class="ix-alt" aria-hidden="true"><img src="./img-024.jpg" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">弥彦村アートプロジェクト</span><span class="kg-en">Yahiko Village Art Project</span></span><span class="ix-line">art project, 2021-</span></span></button>
-        <button type="button" class="ix-card ix-card--wip" data-cat="hotel"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-mark" aria-hidden="true">WIP</span><span class="ix-mark-sub" aria-hidden="true">設計中</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
-        <button type="button" class="ix-card ix-card--wip" data-cat="photo-studio"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-mark" aria-hidden="true">WIP</span><span class="ix-mark-sub" aria-hidden="true">設計中</span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
-        <button type="button" class="ix-card ix-card--wip" data-cat="exterior"><span class="ix-media"><img class="ix-main" src="./img-105.jpg" alt="2つの家の門扉" /><span class="ix-mark" aria-hidden="true">WIP</span><span class="ix-mark-sub" aria-hidden="true">設計中</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
-        <a class="ix-card ix-card--as" data-cat="cultural-center" href="https://as-associates.jp/project/jut-complex" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-126.jpg" alt="濱江段多目的センター" /><span class="ix-mark" aria-hidden="true">AS</span><span class="ix-mark-sub" aria-hidden="true"><span class="kg-jp">公式サイト ↗</span><span class="kg-en">Official website ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター</span><span class="kg-en">Hamajiang Multi-purpose Center</span></span><span class="ix-line">cultural center, 2017</span></span></a>
-        <a class="ix-card ix-card--as" data-cat="shop" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-127.jpg" alt="米洲日本橋店" /><span class="ix-mark" aria-hidden="true">AS</span><span class="ix-mark-sub" aria-hidden="true"><span class="kg-jp">公式サイト ↗</span><span class="kg-en">Official website ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店</span><span class="kg-en">Beishu Nihonbashi</span></span><span class="ix-line">shop, 2014</span></span></a>
-        <a class="ix-card ix-card--as" data-cat="photo-studio" href="https://as-associates.jp/project/n-photo-studio" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-128.jpg" alt="N studio" /><span class="ix-mark" aria-hidden="true">AS</span><span class="ix-mark-sub" aria-hidden="true"><span class="kg-jp">公式サイト ↗</span><span class="kg-en">Official website ↗</span></span></span><span class="ix-lines"><span class="ix-line">N studio</span><span class="ix-line">photo studio, 2013</span></span></a>
-        <a class="ix-card ix-card--as" data-cat="competition" href="https://as-associates.jp/project/v-a-exhibition-road" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-129.jpg" alt="V&amp;A EXHIBITION ROAD" /><span class="ix-mark" aria-hidden="true">AS</span><span class="ix-mark-sub" aria-hidden="true"><span class="kg-jp">公式サイト ↗</span><span class="kg-en">Official website ↗</span></span></span><span class="ix-lines"><span class="ix-line">V&amp;A EXHIBITION ROAD</span><span class="ix-line">competition, 2011</span></span></a>
-        <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-130.jpg" alt="支えられた記憶" /></span><span class="ix-lines"><span class="ix-line">支えられた記憶</span><span class="ix-line">diploma, 2008</span></span></button>
-        <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-131.jpg" alt="4 windows" /></span><span class="ix-lines"><span class="ix-line">4 windows</span><span class="ix-line">Liechtenstein studio 1, 2007</span></span></button>
-        <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-132.jpg" alt="空（カラ）" /></span><span class="ix-lines"><span class="ix-line">空（カラ）</span><span class="ix-line">diploma, 2005</span></span></button>
+        <button type="button" class="ix-card" data-cat="residence renovation" data-open="tsujido"><span class="ix-media"><img class="ix-main" src="./img-008.jpg" alt="辻堂の減築" /><span class="ix-alt" aria-hidden="true"><img src="./img-125.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">辻堂の減築</span><span class="kg-en">House Reduction in Tsujido</span></span><span class="ix-line">residence, renovation, 2020-22</span></span></button>
+        <div class="ix-divider" aria-hidden="true"></div>
+        <button type="button" class="ix-card ix-card--wip" data-cat="hotel" data-zoom-group="wip"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-mark ix-mark--wip" aria-hidden="true">WIP</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
+        <button type="button" class="ix-card ix-card--wip" data-cat="photo-studio" data-zoom-group="wip"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-mark ix-mark--wip" aria-hidden="true">WIP</span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
+        <button type="button" class="ix-card ix-card--wip" data-cat="exterior" data-zoom-group="wip"><span class="ix-media"><img class="ix-main" src="./img-133.jpg" alt="2つの家の門扉" /><span class="ix-mark ix-mark--wip" aria-hidden="true">WIP</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
+        <div class="ix-divider" aria-hidden="true"></div>
+        <button type="button" class="ix-card ix-card--as" data-cat="cultural-center" data-zoom-group="as" data-ext="https://as-associates.jp/project/jut-complex"><span class="ix-media"><img class="ix-main" src="./img-134.jpg" data-photo="naoki igawa" alt="濱江段多目的センター" /><span class="ix-mark ix-mark--as" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター<span class="ix-as-mark"> (AS)</span></span><span class="kg-en">Hamajiang Multi-purpose Center<span class="ix-as-mark"> (AS)</span></span></span><span class="ix-line">cultural center, 2017</span></span></button>
+        <button type="button" class="ix-card ix-card--as" data-cat="shop" data-zoom-group="as" data-ext="https://as-associates.jp/"><span class="ix-media"><img class="ix-main" src="./img-135.jpg" alt="米洲日本橋店" /><span class="ix-mark ix-mark--as" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店<span class="ix-as-mark"> (AS)</span></span><span class="kg-en">Beishu Nihonbashi<span class="ix-as-mark"> (AS)</span></span></span><span class="ix-line">shop, 2014</span></span></button>
+        <button type="button" class="ix-card ix-card--as" data-cat="photo-studio" data-zoom-group="as" data-ext="https://as-associates.jp/project/n-photo-studio"><span class="ix-media"><img class="ix-main" src="./img-128.jpg" data-photo="takayoshi nakanishi" alt="N studio" /><span class="ix-mark ix-mark--as" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line">N studio<span class="ix-as-mark"> (AS)</span></span><span class="ix-line">photo studio, 2013</span></span></button>
+        <button type="button" class="ix-card ix-card--as" data-cat="competition" data-zoom-group="as" data-ext="https://as-associates.jp/project/v-a-exhibition-road"><span class="ix-media"><img class="ix-main" src="./img-129.jpg" data-photo="©AS" alt="V&amp;A EXHIBITION ROAD" /><span class="ix-mark ix-mark--as" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line">V&amp;A EXHIBITION ROAD<span class="ix-as-mark"> (AS)</span></span><span class="ix-line">competition, 2011</span></span></button>
+        <div class="ix-divider" aria-hidden="true"></div>
+        <button type="button" class="ix-card ix-zoomonly" data-zoom-group="student"><span class="ix-media"><img class="ix-main" src="./img-130.jpg" alt="支えられた記憶" /></span><span class="ix-lines"><span class="ix-line">支えられた記憶</span><span class="ix-line">diploma, 2008</span></span></button>
+        <button type="button" class="ix-card ix-zoomonly" data-zoom-group="student"><span class="ix-media"><img class="ix-main" src="./img-131.jpg" alt="4 windows" /></span><span class="ix-lines"><span class="ix-line">4 windows</span><span class="ix-line">Liechtenstein studio 1, 2007</span></span></button>
+        <button type="button" class="ix-card ix-zoomonly" data-zoom-group="student"><span class="ix-media"><img class="ix-main" src="./img-132.jpg" alt="空（カラ）" /></span><span class="ix-lines"><span class="ix-line">空（カラ）</span><span class="ix-line">diploma, 2005</span></span></button>
       </div>
     </div>
   </main>
@@ -3698,7 +3685,7 @@
 </div>
 
 
-<!-- ======= 画像拡大表示 (詳細を持たない作品の単独表示) =======
+<!-- ======= 画像拡大表示 (詳細を持たない作品のグループ表示) =======
      作品詳細の全画面表示 (.view-detail.is-zoom) と全く同じ
      構成にする: 詳細と同じ .ni の4列グリッド (.lb-ni) で、
      左1列にテキスト (カテゴリー, 年数)、画像ライン
@@ -3708,9 +3695,10 @@
      キャプションから JS が入れる (lbSetCaption 参照) -->
 <div class="lb" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="画像拡大表示">
   <div class="ni lb-ni">
-    <div class="ni-left"><div class="ni-desc"><p id="lbMeta"></p></div></div>
+    <div class="ni-left"><div class="ni-desc"><p id="lbMeta"></p><p class="lb-note" id="lbNote"></p></div></div>
     <h1 class="ni-title" id="lbTitle"></h1>
-    <div class="ni-zoom"><img class="ni-zoom-img" id="lbImg" alt="" /></div>
+    <button type="button" class="lb-btn ni-back lb-back" id="lbBack" aria-label="元の画面に戻る"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button>
+    <div class="ni-zoom"><img class="ni-zoom-img" id="lbImg" alt="" /><div class="ni-zoom-nav lb-zoom-nav" aria-label="画像送り"><button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="前の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button><span class="lb-frac" aria-hidden="true"><span id="lbCur">1</span><span id="lbTotal">1</span></span><button type="button" class="lb-btn lb-next" id="lbNext" aria-label="次の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M3 20 L69 20 M51 3 C54.5 11.5 60.5 17.8 69 20 C60.5 22.2 54.5 28.5 51 37" /></svg></button></div></div>
     <div class="ni-zoombar"><span class="ni-zoom-credit" id="lbZoomCredit"></span></div>
   </div>
 </div>
@@ -3782,11 +3770,10 @@ function syncPageTitle(name){
    ハッシュ変更で来た遷移 (ブラウザの戻る / 進む等) は、
    スタック内に同じページがあれば積み直さずそのエントリへ
    移動する (末尾の hashchange ハンドラ)。 */
-/* 最初のエントリは、実際に開いたページにする (末尾の初期化で
-   パスから決める)。リンク共有で詳細ページへ直接入った場合に、
-   見ていないトップ (projects) を戻り先として積まないためで、
-   この場合は histIdx が 0 のままになり、詳細の戻る矢印
-   (.ni-back) は表示されない */
+/* 最初のエントリは、実際に開いたページにする。リンク共有で
+   詳細ページへ直接入った場合に、見ていないトップ (projects) を
+   戻り先として積まないためで、この場合は histIdx が 0 のままに
+   なり、詳細の戻る矢印 (.ni-back) は表示されない */
 var histStack = [{ name:"projects", scroll:null }];
 var histIdx = 0;
 /* 初期表示の show() は遷移ではなく最初のページの表示なので、
@@ -3852,11 +3839,11 @@ function updateHistButtons(){
      リンク共有で詳細へ直接入った直後や、ブラウザの戻るで
      その最初の詳細へ戻ってきたときは histIdx が 0 なので隠す。
      サイト内を移動してから詳細へ来たときは従来どおり出す */
-  document.querySelectorAll(".ni-back").forEach(function(back){
+  /* 拡大表示の戻る矢印 (.lb-back) は履歴とは無関係に常に出す */
+  document.querySelectorAll(".ni-back:not(.lb-back)").forEach(function(back){
     back.hidden = histIdx <= 0;
   });
 }
-
 /* ===== パスURL対応 (/bathhouse/ 等) ===== */
 var ROUTE_PATHS = { projects:"/", index:"/index/", info:"/info/", news:"/news/",
   bathhouse:"/bathhouse/", "59fu":"/59fu/", yahiko:"/yahiko/", sendagi:"/sendagi/", tsujido:"/tsujido/" };
@@ -3931,7 +3918,7 @@ function histGo(d){ histGoTo(histIdx + d); }
    戻ってその画面で見ていた位置 (窓 / 内側スクロールの
    保存位置) まで復元する。histGo / histGoTo はブラウザの
    戻る / 進む (popstate) 対応でも使う */
-document.querySelectorAll(".ni-back").forEach(function(b){
+document.querySelectorAll(".ni-back:not(.lb-back)").forEach(function(b){
   b.addEventListener("click", function(){ histGo(-1); });
 });
 function show(name, pathOverride){
@@ -4071,8 +4058,6 @@ function activateInfoPane(target, push){
   document.querySelectorAll(".info-panes .info-pane").forEach(function(p){
     p.classList.toggle("is-active", p.getAttribute("data-info-pane")===target);
   });
-  /* 見出しを変えたら、前の見出しのスクロール位置を
-     記憶せず、アニメーションなしで即座に一番上から表示する */
   if(push !== false && !routeSuppressPush){
     var curV = document.querySelector(".view.active");
     if(curV && curV.id === "view-info"){
@@ -4086,6 +4071,8 @@ function activateInfoPane(target, push){
       } else { syncDocumentMeta(pp); }
     }
   }
+  /* 見出しを変えたら、前の見出しのスクロール位置を
+     記憶せず、アニメーションなしで即座に一番上から表示する */
   [document.querySelector(".info-panes"), document.querySelector(".info-layout")].forEach(function(el){
     if(!el) return;
     try{ el.scrollTo({ top:0, left:0, behavior:"instant" }); }
@@ -4208,10 +4195,9 @@ function growRqMsg(){
 if(rqMsg){ rqMsg.addEventListener("input", growRqMsg); rqMsg.addEventListener("focus", growRqMsg); }
 window.addEventListener("resize", growRqMsg);
 /* お問い合わせフォームの送信: 確認画面の「送信する」を押すと、
-   フォームから直接送信する (FormSubmit の AJAX エンドポイントへ
-   POST し、選択・入力した全項目をメール本文に入れる)。
-   宛先は igawa@oshimaatelier.com のみ (試し送信用。oshima@ /
-   kanri@ には送らず、Cc も付けない)。
+   フォームから直接送信する (公開版と同じ Web3Forms へ POST し、
+   選択・入力した全項目をメール本文に入れる)。宛先は
+   Web3Forms 側で設定した事務所の受信アドレス。
    選んだ区分に合わせて、選択肢と入力内容を本文にまとめ、
    件名にも区分と種類を入れる。必須は区分ごとに「種類」と
    「メールアドレス」、依頼・相談では「お名前」も必須とし、
@@ -4319,8 +4305,7 @@ if(requestForm) requestForm.addEventListener("submit", function(e){
   }
   /* 「入力内容を確認する」では即送信せず、選択・入力した内容だけを
      確認画面に表示する。実際の送信は確認画面の「送信する」で
-     フォームから直接行い、宛先は igawa@oshimaatelier.com
-     のみ (試し送信用) */
+     フォームから直接行う (公開版と同じ Web3Forms 経由) */
   var isBiz = kind === "企業系（取材・協業など）";
   var senderEmail = isBiz ? (typeof bfrom !== "undefined" ? bfrom : "") : (typeof from !== "undefined" ? from : "");
   var senderName = isBiz ? (typeof bnm !== "undefined" ? bnm : "") : (typeof nm !== "undefined" ? nm : "");
@@ -4402,9 +4387,8 @@ if(confirmBackBtn) confirmBackBtn.addEventListener("click", function(){
   if(panes) panes.scrollTop = 0;
 });
 /* 確認画面の「送信する」: フォームから直接送信する。
-   FormSubmit の AJAX エンドポイントへ POST し、宛先は
-   igawa@oshimaatelier.com のみ (oshima@ / kanri@ には
-   送らず、Cc も付けない)。メール本文には、選択・入力した
+   公開版と同じ Web3Forms へ POST し、宛先は Web3Forms 側で
+   設定した事務所の受信アドレス。メール本文には、選択・入力した
    全項目を日本語の項目名つきで入れる (未選択・未入力の
    項目も「（未入力）」として残す)。項目ごとの欄に加えて、
    全項目をまとめた「お問い合わせ内容」も入れるため、
@@ -4689,7 +4673,7 @@ document.querySelectorAll(".sx-thumb img").forEach(function(im){
   if(im.complete && im.naturalWidth) mark(); else im.addEventListener("load", mark);
 });
 /* 作品詳細の画像拡大表示: グリッドの画像をクリックすると拡大表示を開き、
-   その作品の画像だけを対象に、ヘッダー中央の矢印ボタン /
+   その作品の画像だけを対象に、表示範囲中央の矢印ボタン /
    キーボードの ← → で前後に送る (画像の両サイドに矢印は置かない)。
    Esc / ヘッダー右上の close / 背景クリックで閉じる。
    開いている間に出すもの:
@@ -4697,21 +4681,24 @@ document.querySelectorAll(".sx-thumb img").forEach(function(im){
      「oshima atelier, タイトル」(.sixa-ptitle) で示す
      (詳細ビューが背後で .active のため自動で出続ける。
      拡大表示の中の左下には置かない)
-   ・カウンター: ヘッダー中央の矢印の間に縦の分数
+   ・カウンター: 表示範囲中央の矢印の間に縦の分数
      (#lbCur / #lbTotal)
-   ・写真クレジット: ヘッダー右上の close の左に
-     「photo: 名前」を小さな文字で (#lbCredit、ヘッダーバー内の
-     .sixa-lb-right の子)。クレジットは作品単位ではなく
+   ・写真クレジット: 作品詳細の拡大表示と全く同じ位置・
+     大きさで、写真の外・表示範囲の下の行 (.ni-zoombar) の
+     横方向の中央に「photo: 名前」をとても小さな文字で
+     (#lbZoomCredit、.ni-zoom-credit)。ヘッダー右上は
+     close の文字だけにする。クレジットは作品単位ではなく
      写真ごとで、その写真を撮った人の名前だけを出す */
 var lb = document.getElementById("lightbox");
 var lbImg = document.getElementById("lbImg");
 var lbCurEl = document.getElementById("lbCur");
 var lbTotalEl = document.getElementById("lbTotal");
-var lbCreditEl = document.getElementById("lbCredit");
+var lbZoomCreditEl = document.getElementById("lbZoomCredit");
 var lbTitleEl = document.getElementById("lbTitle");
 var lbMetaEl = document.getElementById("lbMeta");
-var lbList = [], lbIdx = 0;
-/* 単独表示のタイトル (画像ライン) と左テキストは、クリックした
+var lbNoteEl = document.getElementById("lbNote");
+var lbList = [], lbCards = [], lbIdx = 0;
+/* 拡大表示のタイトル (画像ライン) と左テキストは、クリックした
    カードのキャプション2行 (1行目=タイトル / 2行目=カテゴリー,
    年数) からそのまま入れる。作品詳細の全画面表示と同じく
    タイトルは画像ライン、左1列にテキストを置くためのもので、
@@ -4723,6 +4710,7 @@ function lbSetCaption(el){
   if(!lbTitleEl || !lbMetaEl) return;
   lbTitleEl.textContent = "";
   lbMetaEl.textContent = "";
+  if(lbNoteEl) lbNoteEl.textContent = "";
   if(!el) return;
   var lines = el.querySelectorAll(".ix-line, .sx-line");
   if(!lines.length){
@@ -4741,10 +4729,44 @@ function lbSetCaption(el){
     lbTitleEl.appendChild(en);
   } else {
     Array.prototype.forEach.call(lines[0].childNodes, function(node){
-      lbTitleEl.appendChild(node.cloneNode(true));
+      /* index のタイトル横の「(AS)」は index だけの表記。
+         日英タイトルの中に入っているものも複製から外す */
+      if(node.classList && node.classList.contains("ix-as-mark")) return;
+      var clone = node.cloneNode(true);
+      if(clone.querySelectorAll){
+        Array.prototype.forEach.call(clone.querySelectorAll(".ix-as-mark"), function(s){ s.remove(); });
+      }
+      lbTitleEl.appendChild(clone);
     });
   }
   if(lines[1]) lbMetaEl.textContent = lines[1].textContent.trim();
+  /* テキスト欄の下段: WIP は設計中であること、AS は
+     AS公式サイトへの外部リンク「AS」(横に外部リンクマーク)。
+     学生の頃の作品には何も足さない */
+  if(lbNoteEl){
+    if(el.getAttribute("data-zoom-group") === "wip"){
+      var jpN = document.createElement("span");
+      jpN.className = "kg-jp"; jpN.textContent = "設計中";
+      var enN = document.createElement("span");
+      enN.className = "kg-en"; enN.textContent = "work in progress";
+      lbNoteEl.appendChild(jpN); lbNoteEl.appendChild(enN);
+    } else if(el.getAttribute("data-ext")){
+      var a = document.createElement("a");
+      a.className = "lb-ext";
+      a.href = el.getAttribute("data-ext");
+      a.target = "_blank"; a.rel = "noopener";
+      var extTxt = document.createElement("span");
+      extTxt.className = "lb-ext-txt"; extTxt.textContent = "AS";
+      a.appendChild(extTxt);
+      /* 外部リンクマーク (四角から矢印が出る形) を AS の横に */
+      a.insertAdjacentHTML("beforeend",
+        '<svg class="lb-ext-icon" viewBox="0 0 12 12" aria-hidden="true" focusable="false">'
+        + '<path d="M10 7.5 V10.5 H1.5 V2 H4.5" />'
+        + '<path d="M7 1.5 H10.5 V5" />'
+        + '<path d="M10.5 1.5 L6 6" /></svg>');
+      lbNoteEl.appendChild(a);
+    }
+  }
 }
 /* 写真ごとの撮影者は、写真データ側 (各 img の data-photo 属性) に
    持たせる。ファイル名の文字列一致には一切依存しない:
@@ -4758,32 +4780,48 @@ function lbSetCaption(el){
    アトリエ撮影は表記しないため data-photo を付けず、
    写真家が混同しないよう写真の最後にまとめて置く。千駄木の住宅は全て anna nagai
    (代表写真を含む)。図面には data-photo を付けず、
-   弥彦村・辻堂は現行サイトにも撮影者表記が無いため付けない */
+   弥彦村・辻堂は現行サイトにも撮影者表記が無いため付けない。
+   index の AS 作品 濱江段多目的センターの写真は井川直樹
+   (naoki igawa)、N studio (2013) の写真は中西隆良
+   (takayoshi nakanishi)、V&A EXHIBITION ROAD は「©AS」
+   (「photo:」は付けず、クレジットマークの後に AS)。
+   WIP の N Studio (2025-) の写真とは
+   別の写真のため、そちらには付けない */
 function lbCreditOf(img){
   if(!img || !img.getAttribute) return "";
   return img.getAttribute("data-photo") || "";
 }
+/* クレジットの表示形: 撮影者は「photo: 名前」。ただし
+   © で始まるもの (V&A EXHIBITION ROAD の「©AS」) は
+   そのまま出し、「photo:」は付けない */
+function lbCreditText(cr){
+  if(!cr) return "";
+  return cr.charAt(0) === "©" ? cr : "photo: " + cr;
+}
 function lbShow(){
+  if(!lbList.length) return;
+  if(lbCards[lbIdx]) lbSetCaption(lbCards[lbIdx]);
   lbImg.src = lbList[lbIdx].getAttribute("src");
   lbImg.alt = lbList[lbIdx].alt;
   if(lbCurEl) lbCurEl.textContent = String(lbIdx + 1);
   if(lbTotalEl) lbTotalEl.textContent = String(lbList.length);
-  if(lbCreditEl){
+  if(lbZoomCreditEl){
     /* クレジットは textContent だけで切り替える: 撮影者名が
        ある写真のときだけ「photo: 名前」を入れ、無い写真
-       (図面・単独表示) では空にする。要素の表示は CSS の
-       .lb-credit:empty で連動するため、display の付け外しは
-       行わない (付け外しの取り違えで文字が入っているのに
-       出ない、という食い違いが起きないようにする) */
+       (図面・単独表示) では空にする。置き場所は作品詳細の
+       拡大表示と同じ .ni-zoombar の中央 (#lbZoomCredit) で、
+       display の付け外しは行わない */
     var cr = lb.classList.contains("lb-single") ? "" : lbCreditOf(lbList[lbIdx]);
-    lbCreditEl.textContent = cr ? "photo: " + cr : "";
+    lbZoomCreditEl.textContent = lbCreditText(cr);
   }
 }
-function lbMove(d){ lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); }
+function lbMove(d){ if(lbList.length < 2) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); }
 function lbCloseFn(){
   lb.hidden = true;
+  var z = lb.querySelector(".ni-zoom");
+  if(z) z.classList.remove("cur-prev", "cur-next");
   document.documentElement.style.overflow = "";
-  if(lbCreditEl){ lbCreditEl.textContent = ""; }
+  if(lbZoomCreditEl){ lbZoomCreditEl.textContent = ""; }
 }
 /* ===== 作品詳細の全画面表示 (PC) =====
    グリッドの画像をクリックすると、別画面の拡大表示ではなく、
@@ -4886,7 +4924,7 @@ function zoomShow(){
      data-photo から読む。図面など撮影者の無い画像では空にする */
   var creditEl = zoomArt.querySelector(".ni-zoom-credit");
   var cr = lbCreditOf(cur);
-  creditEl.textContent = cr ? "photo: " + cr : "";
+  creditEl.textContent = lbCreditText(cr);
   zoomArt.querySelector(".ni-zoom-cur").textContent = String(zoomIdx + 1);
   zoomArt.querySelector(".ni-zoom-total").textContent = String(zoomList.length);
 }
@@ -4931,7 +4969,7 @@ document.querySelectorAll(".ni-grid").forEach(function(grid){
     fig.className = "ni-photo";
     var cap = document.createElement("span");
     cap.className = "ni-photo-credit";
-    cap.textContent = "photo: " + cr;
+    cap.textContent = lbCreditText(cr);
     fig.appendChild(im);
     fig.appendChild(cap);
     return fig;
@@ -4965,25 +5003,35 @@ document.querySelectorAll(".ni-grid").forEach(function(grid){
   niLayout();
   window.addEventListener("resize", niLayout);
 });
-/* data-zoom の付いた要素は、クリックでその画像1点を拡大表示で開く。
-   対象は images (トップ) の詳細ページを持たない作品
-   (柴又のホテル / N Studio / 2つの家の門扉) と、
-   index の about 3点 (空（カラ） / 4 windows / 支えられた記憶)。
-   index でホバーが「設計中」になる作品には data-zoom を
-   付けず、クリックしても拡大表示しない。拡大表示は作品詳細の
-   全画面表示と同じデザインで、本来の比率・画角のまま
-   切り取らない (.ni-zoom の作りどおり)。タイトルと
-   左テキストはカードのキャプションから入れる */
-document.querySelectorAll("[data-zoom]").forEach(function(el){
-  var im = el.querySelector("img");
-  if(!im) return;
+/* data-zoom-group の付いた要素は、クリックで拡大表示を開く。
+   最初の5作品 (詳細ページのあるもの) は従来どおり詳細へ行き、
+   詳細ページのない作品はカテゴリーごとのグループで開く:
+   WIP 3作品 (柴又のホテル / N Studio / 2つの家の門扉、
+   トップと index の両方)・AS 4作品・学生の頃の3作品。
+   グループ内だけを表示範囲中央の矢印 / ←→ キー /
+   写真範囲の左右半分クリックで移動でき、他のカテゴリーへは
+   送らない (同じビューの中の同じグループだけを集めるため、
+   トップの WIP と index の WIP が混ざることもない)。
+   拡大表示は作品詳細の全画面表示と同じデザインで、
+   本来の比率・画角のまま切り取らない (.ni-zoom の作りどおり)。
+   タイトルと左テキストはカードのキャプションから入れ、
+   移動のたびに lbShow が入れ替える */
+document.querySelectorAll("[data-zoom-group]").forEach(function(el){
   el.addEventListener("click", function(){
-    lbList = [im]; lbIdx = 0;
-    lb.classList.add("lb-single");
-    lbSetCaption(el);
+    var group = el.getAttribute("data-zoom-group");
+    var scope = el.closest(".view") || document;
+    var cards = Array.prototype.slice.call(
+      scope.querySelectorAll('[data-zoom-group="' + group + '"]'));
+    if(cards.indexOf(el) < 0) cards = [el];
+    lbCards = cards;
+    lbList = cards.map(function(c){ return c.querySelector("img"); });
+    lbIdx = cards.indexOf(el);
+    lb.classList.toggle("lb-single", cards.length < 2);
     lb.hidden = false;
     document.documentElement.style.overflow = "hidden";
     lbShow();
+    var z = lb.querySelector(".ni-zoom");
+    if(z && z._applyCursor) z._applyCursor();
   });
 });
 /* info 右列の文字リストのうち、index で拡大表示になる3点
@@ -4995,9 +5043,8 @@ document.querySelectorAll("[data-side-zoom]").forEach(function(el){
     var im = document.createElement("img");
     im.src = el.getAttribute("data-side-zoom");
     im.alt = el.getAttribute("data-side-alt") || "";
-    lbList = [im]; lbIdx = 0;
+    lbList = [im]; lbCards = [el]; lbIdx = 0;
     lb.classList.add("lb-single");
-    lbSetCaption(el);
     lb.hidden = false;
     document.documentElement.style.overflow = "hidden";
     lbShow();
@@ -5005,6 +5052,9 @@ document.querySelectorAll("[data-side-zoom]").forEach(function(el){
 });
 document.getElementById("lbPrev").addEventListener("click", function(){ lbMove(-1); });
 document.getElementById("lbNext").addEventListener("click", function(){ lbMove(1); });
+/* タイトル左の戻る矢印 (詳細の .ni-back と同じ位置・デザイン):
+   押すと拡大表示を閉じて元の画面 (index / トップ) へ戻る */
+document.getElementById("lbBack").addEventListener("click", function(){ lbCloseFn(); });
 var sixaCloseBtn = document.getElementById("sixaClose");
 if(sixaCloseBtn) sixaCloseBtn.addEventListener("click", function(){
   /* ヘッダー右上の close は単独表示の拡大表示 (#lightbox) 用
@@ -5017,10 +5067,45 @@ if(sixaCloseBtn) sixaCloseBtn.addEventListener("click", function(){
    押すと全画面を閉じて詳細グリッドに戻る */
 var sixaZoomXBtn = document.getElementById("sixaZoomX");
 if(sixaZoomXBtn) sixaZoomXBtn.addEventListener("click", function(){ zoomCloseFn(); });
-/* 単独表示は1点だけのため、写真の表示範囲 (.ni-zoom) の
-   クリックでも閉じる (左テキスト・タイトルのクリックでは閉じない) */
+/* グループ表示では、写真の表示範囲 (.ni-zoom) の左半分 /
+   右半分のクリックで前 / 次へ移動する (作品詳細の全画面表示と
+   同じ判定・同じ矢印カーソル)。単独表示は1点だけのため
+   写真の範囲のクリックで閉じる (左テキスト・タイトルの
+   クリックでは閉じない。外部リンク「AS」もそのまま押せる) */
+var lbZoom = lb.querySelector(".ni-zoom");
+function lbZoomSide(e){
+  if(!lbZoom) return 0;
+  var rect = lbZoom.getBoundingClientRect();
+  if(e.clientX < rect.left || e.clientX > rect.left + rect.width ||
+     e.clientY < rect.top || e.clientY > rect.top + rect.height) return 0;
+  return e.clientX < rect.left + rect.width / 2 ? -1 : 1;
+}
+if(lbZoom){
+  lbZoom._applyCursor = function(){
+    var side = (!lb.classList.contains("lb-single") && lastMouse) ? lbZoomSide(lastMouse) : 0;
+    lbZoom.classList.toggle("cur-prev", side < 0);
+    lbZoom.classList.toggle("cur-next", side > 0);
+  };
+  lbZoom.addEventListener("mousemove", function(e){
+    var side = (lb.classList.contains("lb-single")
+      || (e.target.closest && e.target.closest(".ni-zoom-nav"))) ? 0 : lbZoomSide(e);
+    lbZoom.classList.toggle("cur-prev", side < 0);
+    lbZoom.classList.toggle("cur-next", side > 0);
+  });
+  lbZoom.addEventListener("mouseleave", function(){
+    lbZoom.classList.remove("cur-prev", "cur-next");
+  });
+}
 lb.addEventListener("click", function(e){
-  if(e.target === lb || (e.target.closest && e.target.closest(".ni-zoom"))) lbCloseFn();
+  if(e.target === lb){ lbCloseFn(); return; }
+  /* 矢印・分数の組 (.ni-zoom-nav) のクリックはボタン側で
+     処理するため、表示範囲の左右クリック判定には入れない
+     (詳細の拡大表示と同じ。入れると二重に送られてしまう) */
+  if(e.target.closest && e.target.closest(".ni-zoom-nav")) return;
+  if(!(e.target.closest && e.target.closest(".ni-zoom"))) return;
+  if(lb.classList.contains("lb-single")){ lbCloseFn(); return; }
+  var side = lbZoomSide(e);
+  if(side) lbMove(side);
 });
 document.addEventListener("keydown", function(e){
   if(zoomArt){
@@ -5143,47 +5228,7 @@ window.addEventListener("popstate", function(){
   updateEndLinks();
 })();
 
-/* 携帯版 index: WIP 作品 (詳細ページがまだ無い作品) は
-   タップで写真だけが消えて白地になり、「WIP」の下に
-   「設計中」が出る。もう一度タップで写真に戻る。
-   同時に出るのは1つだけにし、別のものをタップしたら
-   前のものは写真に戻す。PC ではホバーのまま変えない */
-(function(){
-  var cards = Array.prototype.slice.call(
-    document.querySelectorAll(".ix-card")).filter(function(c){
-      return c.classList.contains("ix-card--wip");
-    });
-  cards.forEach(function(card){
-    card.addEventListener("click", function(){
-      if(window.innerWidth > 760) return;
-      var was = card.classList.contains("is-designing");
-      cards.forEach(function(c){ c.classList.remove("is-designing"); });
-      if(!was) card.classList.add("is-designing");
-    });
-  });
-})();
 
-/* AS作品 (index でAS公式サイトへリンクする4点) は、確認を
-   挟まずそのまま AS 公式サイトへ飛ぶ。PC ではホバーで
-   「AS」の下に出る「公式サイト ↗」を押しても、カードの
-   どこを押しても、リンクの通常動作で新しいタブに開く。
-   携帯版 (〜760px) だけは1回目のタップで「公式サイト ↗」を
-   出すだけにし (.is-as-open、同時に出るのは1つだけ。
-   別のAS作品をタップしたら前のものは写真の表示に戻る)、
-   もう一度押したらリンクの通常動作でそのまま飛ぶ */
-(function(){
-  var asCards = Array.prototype.slice.call(
-    document.querySelectorAll('a.ix-card[href^="https://as-associates.jp/"]'));
-  asCards.forEach(function(card){
-    card.addEventListener("click", function(e){
-      if(window.innerWidth > 760) return;
-      if(card.classList.contains("is-as-open")) return;
-      e.preventDefault();
-      asCards.forEach(function(c){ c.classList.remove("is-as-open"); });
-      card.classList.add("is-as-open");
-    });
-  });
-})();
 </script>
 </body>
 </html>
