@@ -1936,11 +1936,23 @@
      padding から差し引く) */
   .ni-data{ margin-top:.7rem; border-top:.5px solid #111111; padding-top:calc(.7rem - .5px); }
   .ni-row{ display:flex; gap:1.2em; padding:.18em 0; font-size:.8125rem; line-height:1.5; }
-  /* 項目名は日本語表示では日本語 (最長は「古家改修（監修）」
-     「テキスタイル作品」の8文字) にし、その幅に合わせて値の列を
-     左へ寄せる。英語表示では従来の項目名・列位置のまま */
-  .ni-row .k{ flex:none; width:8.1em; color:#a3a3a3; }
-  html[data-lang="en"] .ni-row .k{ width:10.8em; }
+  /* 項目名の列は、その作品の最長ラベルが1行に収まる幅まで
+     詰めて、値の列の開始位置を左へ寄せ、値の表示幅を広げる
+     (右端のラインは不変。広げるのは左側だけ)。
+     日本語は「構造協力」「基本計画」等の4文字が最長の作品が
+     ほとんどなので 4.1em。英語は最長ラベル
+     (structural advice 等) に合わせて 8.4em とし、日英で
+     開始位置は揃わない (英語だけ最小限広い)。
+     59FU だけは「古家改修（監修）」「テキスタイル作品」の
+     8文字ラベルがあるため、日本語 8.1em / 英語 10.8em の
+     従来幅のまま (英語の長いラベルは従来どおり折り返す)。
+     ラベルは原則1行 (nowrap) とし、実測で列幅をわずかに
+     超えても列間の空き (gap 1.2em) の中で収まり、値とは
+     重ならない */
+  .ni-row .k{ flex:none; width:4.1em; white-space:nowrap; color:#a3a3a3; }
+  html[data-lang="en"] .ni-row .k{ width:8.4em; }
+  #view-59fu .ni-row .k{ width:8.1em; }
+  html[data-lang="en"] #view-59fu .ni-row .k{ width:10.8em; white-space:normal; }
   .ni-row .v{ flex:1; min-width:0; }
   /* 掲載・受賞の各項目はお知らせのカードと同じ公式ページへの
      リンクにする。見た目は他の文字リンクと同じく下線なしで、
@@ -1948,10 +1960,12 @@
      項目は1件1行ではなく「／」でつないで流す (「／」自体は
      リンクの外)。折り返しで行頭に「／」が来ないよう、
      「／」の前にワードジョイナー (&#8288;) を置いて前の項目と
-     離れないようにし、この行だけ禁則処理も厳密にする */
+     離れないようにし、この行だけ禁則処理も厳密にする。
+     値欄は両端揃え (justify) にして右端のラインを揃える
+     (最終行は既定で左寄せ) */
   .ni-row .v a{ text-decoration:none; }
+  .ni-row--join .v{ line-break:strict; text-align:justify; }
   /* 長い文章は情報リスト (掲載・受賞の行も含む) の後に置く */
-  .ni-row--join .v{ line-break:strict; }
   .ni-desc--long{ margin-top:.8rem; border-top:.5px solid #111111; padding-top:calc(.8rem - .5px); }
   /* 長文テキストは右端もそろう両端揃え (justify)。最終行は既定で左寄せ */
   .ni-desc p, .ni-left .kg-jp p, .ni-left .kg-en p{ font-size:.8125rem; line-height:1.9; margin:0 0 1.4em; text-align:justify; }
