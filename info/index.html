@@ -1562,8 +1562,11 @@
      その言語だけを表示する (.kg-jp / .kg-en で出し分け)。
      index のホバー (マウス操作時のみ): 詳細ページのある作品は
      画像がその作品の図面に切り替わり、ページのない作品は
-     画像の位置に「soon...」の文字が出て、外部リンク
-     (AS公式サイト) の作品はリンク先のロゴ「AS」が出る。
+     画像の位置に「soon...」の文字が出る。外部リンク
+     (AS公式サイト) の作品は、通常時は画像の中央にリンク先の
+     ロゴ「AS」を重ねて表示し、ホバーでその位置に黒いボタン
+     「ASの公式サイトを開く ↗」が出る (携帯版はタップで
+     ボタンが出て、もう一度タップで確認画面を開く)。
      news: 画像ボックスも index と全く同じ大きさ・位置にし、
      画像はトリミングせず全体表示 (object-fit:contain)。
      枠は種類を問わず黒の実線のみで統一し、本・雑誌 (mag) の
@@ -1671,13 +1674,32 @@
      グリッドと文字位置は寸分違わず同じになる */
   .ix-lines, .news-lines{ display:block; min-height:calc(12.5px * 1.45 * 2); }
   .ix-line, .news-line{ display:block; font-size:12.5px; line-height:1.45; color:#111111; }
-  /* index のホバーで画像の位置に出る差し替え (図面 / soon... /
-     リンク先ロゴ)。通常時は隠し、ホバーで写真と入れ替わる。
-     差し替え側も写真と全く同じボックス内に収める */
+  /* index のホバーで画像の位置に出る差し替え (図面 / soon...)。
+     通常時は隠し、ホバーで写真と入れ替わる。
+     差し替え側も写真と全く同じボックス内に収める。
+     soon... は今の構成 (白地の中央に文字) のまま、
+     文字の大きさだけ AS の文字 (.ix-as-mark) と揃える */
   .ix-alt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#ffffff; opacity:0; transition:opacity .3s ease; pointer-events:none; }
   .ix-alt img{ display:block; width:100%; height:100%; object-fit:contain; }
-  .ix-alt-text{ font-size:12.5px; line-height:1.45; letter-spacing:.1em; color:#111111; }
-  .ix-alt-logo{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:clamp(30px,2.6vw,42px); line-height:1; letter-spacing:.01em; color:#111111; }
+  .ix-alt-text{ font-size:clamp(30px,2.6vw,42px); line-height:1; letter-spacing:.1em; color:#111111; }
+  /* AS作品: 通常時は写真の中央に「AS」の文字を重ねる
+     (以前ホバーで白地に出ていたロゴと同じ書体・大きさ・色。
+     4点とも画像の中央は明るい面のため黒文字で読める)。
+     ホバー (PC) / タップ (携帯版、.is-as-open) では「AS」が
+     消えて、同じ中央の位置に確認画面の黒いボタン
+     「ASの公式サイトを開く ↗」と同じ見た目のボタンが出る。
+     写真自体は消さず、ボタンを写真の上に重ねる。
+     ボタンは見た目だけの要素で、押す動作はカード全体
+     (確認画面を開く) が担うため、リンクの中に
+     押せる要素は入れない */
+  .ix-as-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:clamp(30px,2.6vw,42px);
+    line-height:1; letter-spacing:.01em; color:#111111;
+    pointer-events:none; transition:opacity .3s ease; }
+  .ix-as-btn{ position:absolute; left:12px; right:12px; top:50%; transform:translateY(-50%);
+    display:block; text-align:center; background:#111111; color:#ffffff; border:.5px solid #111111;
+    font-size:.9375rem; line-height:1.4; letter-spacing:.01em; padding:15px 18px;
+    opacity:0; pointer-events:none; transition:opacity .3s ease; }
   @media (hover:hover) and (pointer:fine){
     .ix-card:hover .ix-main, .ix-card:focus-visible .ix-main{ opacity:0; }
     .ix-card:hover .ix-alt, .ix-card:focus-visible .ix-alt{ opacity:1; }
@@ -1685,6 +1707,11 @@
        差し替え画像を持たないため、ホバーで写真を消さず、
        キャプションがグレーになるだけにする (.ix-card:hover .ix-line) */
     .ix-card.ix-zoomonly:hover .ix-main, .ix-card.ix-zoomonly:focus-visible .ix-main{ opacity:1; }
+    /* AS作品はホバーでも写真を消さず、「AS」の文字を
+       「ASの公式サイトを開く」ボタンに替える */
+    .ix-card--as:hover .ix-main, .ix-card--as:focus-visible .ix-main{ opacity:1; }
+    .ix-card--as:hover .ix-as-mark, .ix-card--as:focus-visible .ix-as-mark{ opacity:0; }
+    .ix-card--as:hover .ix-as-btn, .ix-card--as:focus-visible .ix-as-btn{ opacity:1; }
   }
   .ix-card:hover .ix-line, a.news-card:hover .news-line{ color:#a3a3a3; }
   @media(max-width:1024px){ .ix-grid, .news-grid{ grid-template-columns:repeat(3,1fr); } }
@@ -2333,8 +2360,8 @@
     .as-confirm, .as-confirm-panel{ transition:none; }
     .as-confirm-panel{ transform:none; }
   }
-  /* リンク先のロゴ「AS」は index のホバー差し替え
-     (.ix-alt-logo) と同じ書体・字間で小さく置く */
+  /* リンク先のロゴ「AS」は index の画像に重ねる文字
+     (.ix-as-mark) と同じ書体・字間で小さく置く */
   .as-confirm-logo{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
     font-size:clamp(24px,2.2vw,32px); line-height:1; letter-spacing:.01em;
     margin:0 0 1.1em; }
@@ -2489,6 +2516,21 @@
     .ix-card.is-soon .ix-main{ opacity:0; }
     .ix-card.is-soon .ix-alt{ opacity:1; }
     .ix-card.is-soon .ix-line{ color:#a3a3a3; }
+    /* AS作品 (携帯版): 「AS」の文字は PC と同じく画像の
+       中央に重ねて出し (カード幅に合わせて大きさを
+       画面幅に連動させる)、タップすると画像の中央に
+       「ASの公式サイトを開く」ボタンが出る
+       (.is-as-open は JS が付け、同時に出るのは1つだけ)。
+       もう一度タップで確認画面を開く。ボタンの文字は
+       2列のカード幅に1行で収まる大きさにする
+       (英語は文字数が多いため少し小さくする) */
+    .ix-as-mark{ font-size:clamp(20px,5.6vw,30px); }
+    .ix-as-btn{ left:8px; right:8px; padding:12px 6px;
+      font-size:clamp(11px,3.2vw,12.5px); }
+    html[data-lang="en"] .ix-as-btn{ font-size:clamp(9.5px,2.7vw,10.5px); }
+    .ix-card--as.is-as-open .ix-as-mark{ opacity:0; }
+    .ix-card--as.is-as-open .ix-as-btn{ opacity:1; }
+    a.ix-card--as.is-as-open .ix-line{ color:#a3a3a3; }
     /* トップ (スマホのみ): 法則性を感じさせないランダム配置。
        周期式 (nth-child の繰り返し公式) は全て廃止し、全105点を
        nth-child(N) で1点ずつ指定する: 幅は 34%〜96% (画面幅に近い
@@ -2642,7 +2684,8 @@
        PC 版のホバーグレーと news のホバーグレーは変えない) */
     .ix-card:hover .ix-line{ color:#111111; }
     .ix-lines, .news-lines{ min-height:calc(10.5px * 1.45 * 2); }
-    .ix-alt-text{ font-size:10.5px; }
+    /* soon... の文字は携帯版でも AS の文字と同じ大きさにする */
+    .ix-alt-text{ font-size:clamp(20px,5.6vw,30px); }
     /* news / お知らせは携帯版では枠線を使わず、画像ボックス
        (.news-frame) の背景色で示す。枠線は携帯幅では
        太く見えるため外し、代わりにボックス全体をグレー
@@ -3409,8 +3452,10 @@
        ホバーでは、詳細ページのある作品は画像が図面に切り替わり、
        ページのない作品 (柴又 / N Studio / 門扉) は「soon...」
        (index ではクリックしても拡大表示しない)、
-       about の3点はグレー表示のみ、AS公式サイトへ飛ぶ作品は
-       リンク先のロゴ「AS」が出る。AS作品のリンク先はAS公式
+       about の3点はグレー表示のみ。AS公式サイトへ飛ぶ作品は
+       通常時は画像の中央にリンク先のロゴ「AS」を重ね、
+       ホバー (携帯版はタップ) で「ASの公式サイトを開く」
+       ボタンが出る。AS作品のリンク先はAS公式
        サイトで実在を確認したものだけ: 濱江段=JUT COMPLEX、
        N studio=N PHOTO STUDIO、V&A=V&A Exhibition Road。
        米洲はAS公式サイトのトップページへリンクする -->
@@ -3422,13 +3467,13 @@
         <button type="button" class="ix-card" data-cat="residence" data-open="sendagi"><span class="ix-media"><img class="ix-main" src="./img-002.jpg" alt="千駄木の住宅" /><span class="ix-alt" aria-hidden="true"><img src="./img-124.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">千駄木の住宅</span><span class="kg-en">House in Sendagi</span></span><span class="ix-line">residence, 2019</span></span></button>
         <button type="button" class="ix-card" data-cat="residence renovation" data-open="tsujido"><span class="ix-media"><img class="ix-main" src="./img-008.jpg" alt="辻堂の減築" /><span class="ix-alt" aria-hidden="true"><img src="./img-125.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">辻堂の減築</span><span class="kg-en">House Reduction in Tsujido</span></span><span class="ix-line">residence, renovation, 2020-22</span></span></button>
         <button type="button" class="ix-card" data-cat="art-project" data-open="yahiko"><span class="ix-media"><img class="ix-main" src="./img-005.jpg" alt="弥彦村アートプロジェクト" /><span class="ix-alt" aria-hidden="true"><img src="./img-024.jpg" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">弥彦村アートプロジェクト</span><span class="kg-en">Yahiko Village Art Project</span></span><span class="ix-line">art project, 2021-</span></span></button>
-        <button type="button" class="ix-card" data-cat="hotel"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
-        <button type="button" class="ix-card" data-cat="photo-studio"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
-        <button type="button" class="ix-card" data-cat="exterior"><span class="ix-media"><img class="ix-main" src="./img-105.jpg" alt="2つの家の門扉" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
-        <a class="ix-card" data-cat="cultural-center" href="https://as-associates.jp/project/jut-complex" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-126.jpg" alt="濱江段多目的センター" /><span class="ix-alt ix-alt-logo" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター</span><span class="kg-en">Hamajiang Multi-purpose Center</span></span><span class="ix-line">cultural center, 2017</span></span></a>
-        <a class="ix-card" data-cat="shop" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-127.jpg" alt="米洲日本橋店" /><span class="ix-alt ix-alt-logo" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店</span><span class="kg-en">Beishu Nihonbashi</span></span><span class="ix-line">shop, 2014</span></span></a>
-        <a class="ix-card" data-cat="photo-studio" href="https://as-associates.jp/project/n-photo-studio" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-128.jpg" alt="N studio" /><span class="ix-alt ix-alt-logo" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line">N studio</span><span class="ix-line">photo studio, 2013</span></span></a>
-        <a class="ix-card" data-cat="competition" href="https://as-associates.jp/project/v-a-exhibition-road" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-129.jpg" alt="V&amp;A EXHIBITION ROAD" /><span class="ix-alt ix-alt-logo" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line">V&amp;A EXHIBITION ROAD</span><span class="ix-line">competition, 2011</span></span></a>
+        <button type="button" class="ix-card" data-cat="hotel"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-alt ix-alt-text" aria-hidden="true"><span class="kg-jp">設計中</span><span class="kg-en">soon</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
+        <button type="button" class="ix-card" data-cat="photo-studio"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-alt ix-alt-text" aria-hidden="true"><span class="kg-jp">設計中</span><span class="kg-en">soon</span></span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
+        <button type="button" class="ix-card" data-cat="exterior"><span class="ix-media"><img class="ix-main" src="./img-105.jpg" alt="2つの家の門扉" /><span class="ix-alt ix-alt-text" aria-hidden="true"><span class="kg-jp">設計中</span><span class="kg-en">soon</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
+        <a class="ix-card ix-card--as" data-cat="cultural-center" href="https://as-associates.jp/project/jut-complex" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-126.jpg" alt="濱江段多目的センター" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター</span><span class="kg-en">Hamajiang Multi-purpose Center</span></span><span class="ix-line">cultural center, 2017</span></span></a>
+        <a class="ix-card ix-card--as" data-cat="shop" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-127.jpg" alt="米洲日本橋店" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店</span><span class="kg-en">Beishu Nihonbashi</span></span><span class="ix-line">shop, 2014</span></span></a>
+        <a class="ix-card ix-card--as" data-cat="photo-studio" href="https://as-associates.jp/project/n-photo-studio" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-128.jpg" alt="N studio" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line">N studio</span><span class="ix-line">photo studio, 2013</span></span></a>
+        <a class="ix-card ix-card--as" data-cat="competition" href="https://as-associates.jp/project/v-a-exhibition-road" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-129.jpg" alt="V&amp;A EXHIBITION ROAD" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line">V&amp;A EXHIBITION ROAD</span><span class="ix-line">competition, 2011</span></span></a>
         <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-130.jpg" alt="支えられた記憶" /></span><span class="ix-lines"><span class="ix-line">支えられた記憶</span><span class="ix-line">diploma, 2008</span></span></button>
         <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-131.jpg" alt="4 windows" /></span><span class="ix-lines"><span class="ix-line">4 windows</span><span class="ix-line">Liechtenstein studio 1, 2007</span></span></button>
         <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-132.jpg" alt="空（カラ）" /></span><span class="ix-lines"><span class="ix-line">空（カラ）</span><span class="ix-line">diploma, 2005</span></span></button>
@@ -5137,9 +5182,14 @@ window.addEventListener("popstate", function(){
   });
 })();
 
-/* AS作品 (index でAS公式サイトへリンクする4点) は、PC・
-   スマホとも押した瞬間に外部サイトへ飛ばさず、まず確認
-   (.as-confirm) を出す。「ASの公式サイトを開く」で従来
+/* AS作品 (index でAS公式サイトへリンクする4点) は、外部
+   サイトへ飛ぶ前にまず確認 (.as-confirm) を出す。PC では
+   ホバーで画像の中央に「ASの公式サイトを開く」ボタンが
+   出た状態で押すと確認が出る。携帯版 (〜760px) では
+   1回目のタップで画像の位置にボタンを出し
+   (.is-as-open、同時に出るのは1つだけ。別のAS作品を
+   タップしたら前のものは「AS」の表示に戻る)、
+   もう一度タップすると確認を出す。「ASの公式サイトを開く」で従来
    どおり新しいタブでカードのリンク先を開き、「この
    ページに戻る」・画面右上の×印・幕のクリック・Esc で
    index にそのまま留まる。作品名はカードのキャプション
@@ -5175,10 +5225,19 @@ window.addEventListener("popstate", function(){
     if(returnFocus && lastCard) lastCard.focus();
     lastCard = null;
   }
-  document.querySelectorAll('a.ix-card[href^="https://as-associates.jp/"]').forEach(function(card){
+  var asCards = Array.prototype.slice.call(
+    document.querySelectorAll('a.ix-card[href^="https://as-associates.jp/"]'));
+  asCards.forEach(function(card){
     card.addEventListener("click", function(e){
       if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      /* 携帯版は1回目のタップでボタンを出すだけにし、
+         もう一度タップしたら確認を出す */
+      if(window.innerWidth <= 760 && !card.classList.contains("is-as-open")){
+        asCards.forEach(function(c){ c.classList.remove("is-as-open"); });
+        card.classList.add("is-as-open");
+        return;
+      }
       show(card);
     });
   });
