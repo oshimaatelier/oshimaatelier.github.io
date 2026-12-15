@@ -1552,21 +1552,24 @@
      その言語だけを表示する (.kg-jp / .kg-en で出し分け)。
      index のホバー (マウス操作時のみ): 詳細ページのある作品は
      画像がその作品の図面に切り替わり、ページのない作品は
-     画像の位置に「soon...」の文字が出る。外部リンク
-     (AS公式サイト) の作品は、通常時は画像の中央にリンク先の
-     ロゴ「AS」を重ねて表示し、ホバーで soon... と同じ
-     白地に文字の構成で「ASの公式サイトを開く ↗」が出る
-     (携帯版はタップで
-     ボタンが出て、もう一度タップで確認画面を開く)。
+     画像の位置の白地の中央に「設計中」が出る
+     (携帯版はタップで出す。文字の高さ・太さは PC・携帯とも
+     AS の大きさにおける小文字に合わせる。.ix-alt-text 参照)。
+     外部リンク (AS公式サイト) の作品は、通常時は画像の中央に
+     リンク先のロゴ「AS」を重ねて表示し、ホバーで写真だけが
+     消えて白地になり、「AS」は同じ位置に残ったまま、その下に
+     下線付きの「公式サイト↗」が出る。その文字自体を
+     ホバーすると他と同じグレーになり、押すと確認を挟まず
+     そのまま AS 公式サイトへ飛ぶ (携帯版は1回目のタップで
+     「公式サイト↗」を出し、もう一度押すとそのまま飛ぶ)。
      news: 画像ボックスも index と全く同じ大きさ・位置にし、
      画像はトリミングせず全体表示 (object-fit:contain)。
-     枠は種類を問わず黒の実線のみで統一し、本・雑誌 (mag) の
-     背景グレーやサイト (site) の破線枠は使わない (背景は白)。
-     ただし携帯版だけは枠線を使わず、画像ボックス全体の
-     背景をグレーにして示す (携帯表示ブロック参照)。
-     サイト項目はプレビューされている雰囲気を出すため枠
-     いっぱいにスクリーンショットを表示する (object-fit:cover・
-     余白なし)。画像の下の文字は「〜しました。」の一文のみで、
+     枠線は使わず、PC・携帯とも画像ボックス全体の背景を
+     グレー (#eaeaea) にし、画像は上下6.5% / 左右8%だけ
+     内側へ引っ込めて (セットバック) 表示する。サイト (site)
+     項目のスクリーンショットもボックスいっぱいにはせず、
+     他の項目と同じセットバックで四辺にグレーが見えるようにする。
+     画像の下の文字は「〜しました。」の一文のみで、
      大きさ・行間・色と文字エリアの高さ (2行分) は index の
      キャプションと同一にする。カード全体がリンクで、ホバーで
      文字がグレーになる */
@@ -1622,41 +1625,30 @@
   /* 画像ボックスは index / news で同一: 幅100% / 4:3 /
      下余白 .55em。index は包む .ix-media をボックスにし、
      news は包む .news-frame をボックスにする (見た目の大きさ・位置は同じ) */
-  .ix-media{ position:relative; display:block; width:100%; aspect-ratio:4/3; margin-bottom:.55em; overflow:hidden; }
+  /* 「AS」の文字の大きさ (単一の定義): AS作品のロゴ文字と、
+     「設計中」の文字の基準はこの値で共通にする。
+     携帯版では下の携帯表示ブロックで上書きする */
+  .ix-media{ --ix-as-size:clamp(30px,2.6vw,42px);
+    position:relative; display:block; width:100%; aspect-ratio:4/3; margin-bottom:.55em; overflow:hidden; }
   .ix-media > img.ix-main{ display:block; width:100%; height:100%; object-fit:cover; border-radius:0; transition:opacity .3s ease; }
-  /* ===== news の枠線 (根本修正・全画面共通の単一方式) =====
-     枠線が太い / 欠ける / ぼろぼろになる問題の原因は、線の
-     描き方そのものにあった:
-       1) 方式が画面幅で割れていた (広い画面 = img 自体の
-          border:.5px、スマホ = カード上の ::after に
-          box-shadow:inset 0 0 0 .5px のオーバーレイ)。
-       2) box-shadow は「影」の効果描画で、border のように
-          要素のボーダーボックスへデバイスピクセル単位で
-          スナップされない。グリッド列幅・行間・スクロール量が
-          分数ピクセルになる実機 (390px / DPR 3) では、0.5px
-          (= 1.5 デバイスピクセル) の spread が辺ごとに違う
-          濃さ・太さへアンチエイリアスされ、太く見える辺、
-          薄れて欠ける辺がカードごとに出た。img 直の border
-          だけだった時期の欠けも、置換要素 (img) のボックスが
-          aspect-ratio と % パディングで決まることが重なった
-          同じ分数ピクセル問題。
-     対策: 枠は画像とは別の専用要素 (.news-frame = img を包む
-     span) の通常の border で描く単一方式に統一する。通常の
-     ブロックボックスの border はブラウザがボーダーボックス
-     単位でデバイスピクセルへ揃えて描くため、四辺が常に
-     同じ太さで欠けない。線幅は解像度で出し分ける: DPR 1 では
-     均一に描ける最小の 1px、DPR 2 以上では .5px
-     (DPR 2 = ちょうど 1 デバイスピクセル)。ただし携帯版では
-     枠線自体を使わず、画像ボックスの背景をグレーにして示す
-     (携帯表示ブロック内の .news-frame 参照)。img 自体は
-     border を持たず、フレーム内いっぱいに表示する */
+  /* ===== news の画像ボックス (PC・携帯共通の単一方式) =====
+     枠線は使わず、画像ボックス (.news-frame) 全体の背景を
+     グレー (#eaeaea = お問い合わせフォームの入力欄のグレーと
+     同じ色) にし、画像は上下6.5% / 左右8%だけ内側へ
+     引っ込めて (セットバック) 表示する。画像
+     (img.news-media) の背景も同じグレーにしないと、contain
+     表示の余白部分が白い箱になってしまうため、両方に同じ色を
+     指定する。ウェブ系 (site) 項目のスクリーンショットも
+     ボックスいっぱいに表示するとグレーが見えなくなって
+     しまうため、他の項目と同じセットバックで表示し、四辺に
+     グレーがしっかり見えるようにする (トリミングはせず
+     contain で全体表示)。info「お知らせ」のカードも同じ
+     .news-frame / .news-media を使うため同じ見た目になる。
+     ボックスの大きさ・位置 (幅100% / 4:3 / 下余白 .55em) は
+     index の画像ボックスと同一のまま変えない */
   .news-frame{ display:block; width:100%; aspect-ratio:4/3; margin-bottom:.55em;
-    border:1px solid #000000; background:#ffffff; }
-  @media (-webkit-min-device-pixel-ratio:2), (min-resolution:2dppx){
-    .news-frame{ border-width:.5px; }
-  }
-  img.news-media{ display:block; width:100%; height:100%; object-fit:contain; padding:6.5% 8%; border-radius:0; background:#ffffff; border:0; }
-  .news-card[data-kind="site"] img.news-media{ padding:0; object-fit:cover; }
+    border:0; background:#eaeaea; }
+  img.news-media{ display:block; width:100%; height:100%; object-fit:contain; padding:6.5% 8%; border-radius:0; background:#eaeaea; border:0; }
   /* 文字は index / news で同じ大きさ・行間・色にし、画像の
      下端から同じ位置に置く。文字エリアの高さは index / news
      とも2行分を最小値とし、news の長い一文が折り返しても
@@ -1665,35 +1657,52 @@
      グリッドと文字位置は寸分違わず同じになる */
   .ix-lines, .news-lines{ display:block; min-height:calc(12.5px * 1.45 * 2); }
   .ix-line, .news-line{ display:block; font-size:12.5px; line-height:1.45; color:#111111; }
-  /* index のホバーで画像の位置に出る差し替え (図面 / soon...)。
+  /* index のホバーで画像の位置に出る差し替え (図面 / 設計中)。
      通常時は隠し、ホバーで写真と入れ替わる。
      差し替え側も写真と全く同じボックス内に収める。
-     soon... は今の構成 (白地の中央に文字) のまま、
-     文字の大きさだけ AS の文字 (.ix-as-mark) と揃える */
+     「設計中」は白地の中央に出す。大きさは PC・携帯とも
+     「AS」の文字の大きさ (--ix-as-size) で小文字を書いた
+     ときの高さ (x-height、Helvetica / Arial で約0.52〜
+     0.54em) に字面の高さが合うようにする: 漢字の字面は
+     Noto Serif JP で約0.95emあるため、font-size は
+     --ix-as-size の0.56倍にする。画の太さも AS と同じ
+     くらいになるよう太字 (700) にする
+     (通常の太さでは AS より明らかに細くなる)。
+     携帯版ではタップで出し、字間だけ携帯表示ブロックで
+     .1em にする */
   .ix-alt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#ffffff; opacity:0; transition:opacity .3s ease; pointer-events:none; }
   .ix-alt img{ display:block; width:100%; height:100%; object-fit:contain; }
-  .ix-alt-text{ font-size:clamp(30px,2.6vw,42px); line-height:1; letter-spacing:.1em; color:#111111; }
+  .ix-alt-text{ font-size:calc(var(--ix-as-size) * .56); font-weight:700;
+    line-height:1; letter-spacing:.18em; padding-left:.18em; color:#111111; }
   /* AS作品: 通常時は写真の中央に「AS」の文字を重ねる
-     (以前ホバーで白地に出ていたロゴと同じ書体・大きさ・色。
-     4点とも画像の中央は明るい面のため黒文字で読める)。
-     ホバー (PC) / タップ (携帯版、.is-as-open) では「AS」が
-     消えて、soon... と同じく写真も消え、白地全体に文字だけが
-     残る構成で「ASの公式サイトを開く ↗」が出る: 黒い帯にも
-     ボタンとしての背景にもせず、背景は付けないまま
-     画像の位置 (inset:0) の中央に黒文字だけを置く
-     (白地はページの地色そのもの)。文字の大きさは1行に収まる
-     従来のボタン文字のまま。ボタンは見た目だけの要素で、
-     押す動作はカード全体 (確認画面を開く) が担うため、
-     リンクの中に押せる要素は入れない */
+     (書体・大きさ・色は従来のまま。4点とも画像の中央は
+     明るい面のため黒文字で読める)。
+     ホバー (PC) / タップ (携帯版、.is-as-open) では写真だけが
+     消えて白地になり、「AS」は通常時と寸分違わず同じ位置
+     (画像の中央) に残ったまま、その下に下線付きの
+     「公式サイト↗」が出る。黒い帯にもボタンとしての
+     背景にもせず、文字と下線だけを置く (白地はページの
+     地色そのもの)。「公式サイト↗」の上端は「AS」の
+     行ボックスの下端 (中央 + --ix-as-size / 2) から 10px 下に
+     置き、「AS」の位置は出し入れで一切動かさない。
+     その文字自体をホバーしたときだけ、他と同じグレー
+     (#a3a3a3、下線も同色) になる。押す動作はカード全体の
+     リンクが担い、確認を挟まずそのまま AS 公式サイトを
+     新しいタブで開くため、リンクの中に押せる要素は入れない */
   .ix-as-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:clamp(30px,2.6vw,42px);
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:var(--ix-as-size);
     line-height:1; letter-spacing:.01em; color:#111111;
-    pointer-events:none; transition:opacity .3s ease; }
-  .ix-as-btn{ position:absolute; inset:0;
-    display:flex; align-items:center; justify-content:center; text-align:center;
+    pointer-events:none; }
+  .ix-as-btn{ position:absolute; left:50%; top:calc(50% + var(--ix-as-size) / 2 + 10px);
+    transform:translateX(-50%); white-space:nowrap; text-align:center;
     background:none; color:#111111;
-    font-size:.9375rem; line-height:1.4; letter-spacing:.01em; padding:0 12px;
-    opacity:0; pointer-events:none; transition:opacity .3s ease; }
+    font-size:.9375rem; line-height:1.4; letter-spacing:.01em;
+    opacity:0; transition:opacity .3s ease; }
+  .ix-as-btn-text{ display:inline-block; padding-bottom:2px;
+    border-bottom:.5px solid currentColor; }
+  @media (hover:hover) and (pointer:fine){
+    .ix-as-btn:hover{ color:#a3a3a3; }
+  }
   @media (hover:hover) and (pointer:fine){
     .ix-card:hover .ix-main, .ix-card:focus-visible .ix-main{ opacity:0; }
     .ix-card:hover .ix-alt, .ix-card:focus-visible .ix-alt{ opacity:1; }
@@ -1701,11 +1710,9 @@
        差し替え画像を持たないため、ホバーで写真を消さず、
        キャプションがグレーになるだけにする (.ix-card:hover .ix-line) */
     .ix-card.ix-zoomonly:hover .ix-main, .ix-card.ix-zoomonly:focus-visible .ix-main{ opacity:1; }
-    /* AS作品は soon... と同じくホバーで写真と「AS」の文字が
-       消え、白地全体に「ASの公式サイトを開く ↗」の
-       文字だけが残る (写真を消すのは上の .ix-card:hover
-       .ix-main の共通指定のまま) */
-    .ix-card--as:hover .ix-as-mark, .ix-card--as:focus-visible .ix-as-mark{ opacity:0; }
+    /* AS作品はホバーで写真だけが消えて白地になり、「AS」は
+       同じ位置に残ったまま、その下に「公式サイト↗」が出る
+       (写真を消すのは上の .ix-card:hover .ix-main の共通指定のまま) */
     .ix-card--as:hover .ix-as-btn, .ix-card--as:focus-visible .ix-as-btn{ opacity:1; }
   }
   .ix-card:hover .ix-line, a.news-card:hover .news-line{ color:#a3a3a3; }
@@ -1714,25 +1721,30 @@
 
   /* ===== フィード (6a architects 本家の .thumbs の作りそのまま) =====
      本家CSSの実測: .thumbs は text-align:center / line-height:0。
-     .thumb は固定px幅の inline-block (無印400px / size_1=262 / size_2=472 /
+     .thumb は inline-block (無印400px / size_1=262 / size_2=472 /
      size_3=678 / size_4=800 / size_5=1000)、margin:0 8px 8px 0。
      行はインラインの流れで自然に折り返し、各行は中央寄せ・下揃えになる。
      背の低い画像の上に白い余白のポケットが生まれるのはこの高さの差による。
      画像は本来の比率のまま (width:100% / height:auto)。
-     キャプション: デスクトップでは display:none → ホバーで画像の上端に
+     キャプション: 761px以上では display:none → ホバーで画像の上端に
      白背景 (background:#fff) で重なって出る (position:absolute; top:0; left:0;
-     width:100%; padding:0 20px 0 0、文字は thumb の font-size を継承)。
+     width:100%、文字は thumb の font-size を継承)。
      中身は index の画像下と同じ2行表記 (日本語タイトル, 英語タイトル /
      カテゴリー, 年数) で、「— 写真」「— 図面」等の接尾辞は付けない。
-     モバイル (<1025px) では .thumb は幅100%・最大588px・中央寄せ・
-     margin-bottom:40px の1列で、キャプションは画像の下に常時表示
-     (margin-top:12px / min-height:80px)、縦長画像は幅65%。
-     周囲の余白も本家の .paa と同じ (55px 13px / 658px〜: 77px 36px /
-     1025px〜: 180px 36px)。下部は本家の .backtotop (中央・イタリック・
-     padding:12px 0 80px) に instagram と © を同じ並びで添える。 */
-  .sixa-thumbs{ text-align:center; line-height:0; padding:55px 13px 0; }
-  @media(min-width:658px){ .sixa-thumbs{ padding:77px 36px 0; } }
-  @media(min-width:1025px){ .sixa-thumbs{ padding:180px 36px 0; } }
+     散らばりは画面幅によらず同じにする: 基準は1440px幅
+     (内容幅1344px = 1440 - .page左右24px - .sixa-thumbs左右72px) で、
+     画像幅と画像間余白は内容幅に対する割合 (400px=29.761905% など) と
+     固定pxの小さい方を取り、周囲の余白 (上180px / 左右36px) も
+     1440pxに対する割合 (12.5vw / 2.5vw) と固定pxの小さい方にする。
+     これで1440px以上は従来の固定px配置のまま、761〜1439px
+     (iPadの縦・横を含む) では1440px幅の行の組み方・大きさの
+     ばらつき・下揃えのポケットがそのまま縮小されて再現され、
+     1列中央寄せや大きい画像だけが1行に並ぶ状態にはならない。
+     携帯版 (〜760px) は下の携帯表示ブロックの1点ずつの
+     ランダム配置のまま変えない。下部は本家の .backtotop
+     (中央・イタリック・padding:12px 0 80px) にする。 */
+  .sixa-thumbs{ text-align:center; line-height:0;
+    padding:min(180px,12.5vw) min(36px,2.5vw) 0; }
   .sx-thumb{ display:block; width:100%; max-width:588px; margin:0 auto 40px;
     position:relative; background:none; border:0; padding:0;
     font:inherit; color:#111111; text-align:left; }
@@ -1750,17 +1762,26 @@
      英語タイトル以降は常に英語。index と同様に言語切替の
      対象にはしない (data-ja / data-en は付けない) */
   .sx-line{ display:block; }
-  @media(min-width:1025px){
-    .sx-thumb{ display:inline-block; vertical-align:bottom; width:400px; max-width:none;
-      margin:0 8px 8px 0; overflow:hidden; font-size:12px; line-height:16px; }
-    .sx-thumb.sx-s1{ width:262px; }
-    .sx-thumb.sx-s2{ width:472px; }
-    .sx-thumb.sx-s3{ width:678px; }
-    .sx-thumb.sx-s4{ width:800px; }
-    .sx-thumb.sx-s5{ width:1000px; }
+  @media(min-width:761px){
+    /* 画像幅は基準幅1440px (内容幅1344px) での固定pxと、
+       内容幅に対する同じ割合の小さい方。画像間余白8pxも
+       内容幅の0.595238%と固定pxの小さい方にし、行の組み方が
+       画面幅で変わらないようにする。キャプション文字も
+       1440pxでの12pxに比例させ、下限9pxで止める
+       (小さい画像の上で何行にも折り返して覆わないため) */
+    .sx-thumb{ display:inline-block; vertical-align:bottom;
+      width:min(400px,29.761905%); max-width:none;
+      margin:0 min(8px,.595238%) min(8px,.595238%) 0; overflow:hidden;
+      font-size:clamp(9px,.833333vw,12px); line-height:1.3333; }
+    .sx-thumb.sx-s1{ width:min(262px,19.494048%); }
+    .sx-thumb.sx-s2{ width:min(472px,35.119048%); }
+    .sx-thumb.sx-s3{ width:min(678px,50.446429%); }
+    .sx-thumb.sx-s4{ width:min(800px,59.52381%); }
+    .sx-thumb.sx-s5{ width:min(1000px,74.404762%); }
     .sx-thumb img.portrait{ width:100%; }
     .sx-caption{ display:none; position:absolute; top:0; left:0; width:100%;
-      background:#ffffff; text-align:left; padding:0 20px 0 0; margin:0;
+      background:#ffffff; text-align:left;
+      padding:0 min(20px,1.388889vw) 0 0; margin:0;
       min-height:0; font-size:inherit; line-height:inherit; }
     .sx-thumb:hover .sx-caption,.sx-thumb:focus-visible .sx-caption{ display:block; }
   }
@@ -2285,93 +2306,6 @@
   .lb-arrow{ display:block; width:clamp(46px,4vw,56px); height:auto; overflow:visible; }
   .lb-arrow path{ fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
 
-  /* ===== AS作品の外部サイト確認 (.as-confirm) =====
-     index のAS作品 (AS公式サイトへリンクする4点) は、
-     PC・スマホとも押した瞬間に外部サイトへ飛ばさず、
-     まずこの確認を出す。エラー表示のような暗い幕・影・
-     角丸・警告色は使わず、サイトと同じ白地・黒文字・
-     セリフ体・.5pxの細線だけで組む。幕は白の薄い veil
-     で、背後の index がうっすら見えたままになる。
-     作品名は押したカードのキャプション1行目をそのまま
-     入れる (日英は .kg-jp / .kg-en で言語選択に追従)。
-     本文では、ASが大島彩の元職場 (旧・青木淳建築計画
-     事務所) で、この作品がそこで担当したプロジェクト
-     であること、リンク先がASの公式サイト (外部サイト)
-     であることを、初めて見る人にも分かる文で示す。
-     選択肢は「開く / 戻る」の文字だけにせず、行き先まで
-     書いた大きなボタンにする (お問い合わせ確認画面の
-     送信ボタン = 黒塗り、修正ボタン = 白地に.5px枠と
-     同じ作り)。開く側は実際のリンク要素で、従来どおり
-     新しいタブでAS公式サイトの該当ページを開く
-     (リンク先はカードの href のまま)。閉じる×印は
-     パネルの隅ではなく画面右上の端 (ヘッダーの文字と
-     同じ行・右端は --edge-offset) に置く */
-  .as-confirm{ position:fixed; inset:0; z-index:200; display:flex;
-    align-items:center; justify-content:center;
-    padding:var(--edge-offset);
-    padding-bottom:max(var(--edge-offset), env(safe-area-inset-bottom, 0px));
-    background:rgba(255,255,255,.78); color:#111111;
-    opacity:0; transition:opacity .25s ease; }
-  .as-confirm[hidden]{ display:none; }
-  .as-confirm.is-open{ opacity:1; }
-  .as-confirm-panel{ width:min(430px,100%); background:#ffffff;
-    border:.5px solid #111111; padding:clamp(28px,4vw,44px);
-    max-height:calc(100dvh - 2 * var(--edge-offset));
-    overflow-y:auto; scrollbar-width:none;
-    transform:translateY(6px); transition:transform .25s ease; }
-  .as-confirm-panel::-webkit-scrollbar{ display:none; width:0; height:0; }
-  /* 閉じる×印: 画面右上の端。押せる範囲は44px四方で、
-     ×の線 (26px) の右端をヘッダーの右端
-     (--edge-offset) に、中心をヘッダーの文字の行の
-     中心に合わせる。ホバーで他の文字と同じグレーになる */
-  .as-confirm-x{ position:absolute; right:var(--edge-offset);
-    top:calc(clamp(16px,2vw,36px) + (clamp(21px,1.6vw,27px) * 1.3 - 44px) / 2);
-    width:44px; height:44px; padding:0; background:none; border:0;
-    cursor:pointer; color:#111111; }
-  @media(max-width:760px){
-    /* 携帯ではヘッダーの文字が24px固定のため、行の中心も
-       その高さ (24px × 1.3) で合わせ直す */
-    .as-confirm-x{ top:calc(clamp(16px,2vw,36px) + (24px * 1.3 - 44px) / 2); }
-  }
-  .as-confirm-x span{ position:absolute; right:0; top:50%;
-    width:26px; height:1px; margin-top:-.5px; background:#111111; }
-  .as-confirm-x span:first-child{ transform:rotate(45deg); }
-  .as-confirm-x span:last-child{ transform:rotate(-45deg); }
-  .as-confirm-x:hover span{ background:#a3a3a3; }
-  .as-confirm-x:focus-visible{ outline:.5px solid #a3a3a3; outline-offset:2px;
-    text-decoration:none; }
-  .as-confirm.is-open .as-confirm-panel{ transform:none; }
-  @media (prefers-reduced-motion: reduce){
-    .as-confirm, .as-confirm-panel{ transition:none; }
-    .as-confirm-panel{ transform:none; }
-  }
-  /* リンク先のロゴ「AS」は index の画像に重ねる文字
-     (.ix-as-mark) と同じ書体・字間で小さく置く */
-  .as-confirm-logo{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    font-size:clamp(24px,2.2vw,32px); line-height:1; letter-spacing:.01em;
-    margin:0 0 1.1em; }
-  .as-confirm-title{ font-size:clamp(19px,1.6vw,24px); line-height:1.45;
-    font-weight:normal; margin:0 0 .9em; }
-  .as-confirm-text{ font-size:.9375rem; line-height:1.9; margin:0; }
-  /* 選択肢は行き先まで書いた大きなボタンを縦に2つ並べる。
-     上 (ASの公式サイトを開く) はお問い合わせの送信ボタン
-     と同じ黒塗り、下 (このページに戻る) は確認画面の
-     修正ボタンと同じ白地に.5pxの黒枠 */
-  .as-confirm-actions{ display:flex; flex-direction:column; gap:12px;
-    margin-top:2em; }
-  .as-confirm-actions a, .as-confirm-actions button{
-    display:block; width:100%; text-align:center; cursor:pointer;
-    font:inherit; font-size:.9375rem; line-height:1.4;
-    padding:15px 18px; text-decoration:none; letter-spacing:.01em; }
-  .as-confirm-actions .as-confirm-open{
-    background:#111111; color:#ffffff; border:.5px solid #111111; }
-  .as-confirm-actions .as-confirm-open:hover{
-    background:#3d3d3d; color:#ffffff; }
-  .as-confirm-actions .as-confirm-back{
-    background:#ffffff; color:#111111; border:.5px solid #111111; }
-  .as-confirm-actions .as-confirm-back:hover{ color:#a3a3a3; }
-  /* 確認が出ている間は背後の index をスクロールさせない */
-  html.as-confirm-open{ overflow:hidden; }
 
   .sixa-brand{ white-space:nowrap; overflow:visible; }
   .sixa-head, .sixa-bar{ overflow:visible; }
@@ -2495,26 +2429,26 @@
     html.at-page-end .info-bottom-links{ display:block; }
     html:has(#view-info.active):not(.at-page-end):not(.mobile-menu-open) .info-bottom-links{ display:none; }
     html:has(#lightbox:not([hidden])) .info-bottom-links{ display:none; }
-    /* index の soon... のものは、タップで画像が soon... に
+    /* index の「設計中」のものは、タップで画像が「設計中」に
        変わる (もう一度タップで写真に戻る。付け外しは JS)。
        PC のホバーと同じ差し替え (.ix-alt) を使う */
-    .ix-card.is-soon .ix-main{ opacity:0; }
-    .ix-card.is-soon .ix-alt{ opacity:1; }
-    .ix-card.is-soon .ix-line{ color:#a3a3a3; }
+    .ix-card.is-designing .ix-main{ opacity:0; }
+    .ix-card.is-designing .ix-alt{ opacity:1; }
+    .ix-card.is-designing .ix-line{ color:#a3a3a3; }
     /* AS作品 (携帯版): 「AS」の文字は PC と同じく画像の
        中央に重ねて出し (カード幅に合わせて大きさを
-       画面幅に連動させる)、タップすると画像の中央に
-       「ASの公式サイトを開く」ボタンが出る
+       画面幅に連動させる)、1回目のタップで写真だけが消えて
+       白地になり、「AS」は同じ位置に残ったまま、その下に
+       下線付きの「公式サイト↗」が出る
        (.is-as-open は JS が付け、同時に出るのは1つだけ)。
-       もう一度タップで確認画面を開く。ボタンの文字は
-       2列のカード幅に1行で収まる大きさにする
+       もう一度押すと確認を挟まずそのまま AS 公式サイトへ飛ぶ。
+       文字は2列のカード幅に1行で収まる大きさにする
        (英語は文字数が多いため少し小さくする) */
-    .ix-as-mark{ font-size:clamp(20px,5.6vw,30px); }
-    .ix-as-btn{ padding:0 6px;
+    .ix-media{ --ix-as-size:clamp(20px,5.6vw,30px); }
+    .ix-as-btn{ top:calc(50% + var(--ix-as-size) / 2 + 8px);
       font-size:clamp(11px,3.2vw,12.5px); }
     html[data-lang="en"] .ix-as-btn{ font-size:clamp(9.5px,2.7vw,10.5px); }
     .ix-card--as.is-as-open .ix-main{ opacity:0; }
-    .ix-card--as.is-as-open .ix-as-mark{ opacity:0; }
     .ix-card--as.is-as-open .ix-as-btn{ opacity:1; }
     a.ix-card--as.is-as-open .ix-line{ color:#a3a3a3; }
     /* トップ (スマホのみ): 法則性を感じさせないランダム配置。
@@ -2658,7 +2592,7 @@
     .sx-thumb:nth-child(105){ width:46%; margin-left:46%; margin-bottom:29px; }
     .sx-thumb img.portrait{ width:100%; }
     /* スマホ版トップ: キャプション文字は出さない (写真だけ)。
-       PC 版のホバー表示 (上の @media(min-width:1025px) の
+       PC 版のホバー表示 (上の @media(min-width:761px) の
        .sx-caption) は変えない。キャプションを消すだけなので、
        サムネイルの高さは写真だけになり、下揃え・ランダム
        配置・nth-child ごとの幅/余白は従来どおり維持される */
@@ -2670,26 +2604,10 @@
        PC 版のホバーグレーと news のホバーグレーは変えない) */
     .ix-card:hover .ix-line{ color:#111111; }
     .ix-lines, .news-lines{ min-height:calc(10.5px * 1.45 * 2); }
-    /* soon... の文字は携帯版でも AS の文字と同じ大きさにする */
-    .ix-alt-text{ font-size:clamp(20px,5.6vw,30px); }
-    /* news / お知らせは携帯版では枠線を使わず、画像ボックス
-       (.news-frame) の背景色で示す。枠線は携帯幅では
-       太く見えるため外し、代わりにボックス全体をグレー
-       (#eaeaea = お問い合わせフォームの入力欄のグレーと
-       同じ色) にする。画像 (img.news-media) の背景も同じ
-       グレーにしないと、contain 表示の余白部分が白い箱に
-       なってしまうため、両方に同じ色を指定する。ウェブ系
-       (site) 項目のスクリーンショットも、ボックスいっぱいに
-       表示するとグレーが見えなくなってしまうため、携帯版では
-       他の項目と同じ余白 (上下6.5% / 左右8%) だけ内側へ
-       オフセットして表示し、四辺にグレーがしっかり見える
-       ようにする (トリミングはせず contain で全体表示)。
-       ボックスの大きさ・位置 (幅100% / 4:3 / 下余白 .55em) は
-       変えない。PC 版は従来どおり黒の枠線で、サイト項目は
-       枠いっぱいの表示のまま */
-    .news-frame{ border:0; background:#eaeaea; }
-    img.news-media{ background:#eaeaea; }
-    .news-card[data-kind="site"] img.news-media{ padding:6.5% 8%; object-fit:contain; }
+    /* 「設計中」の文字の大きさ・太さは PC と同じ定義
+       (--ix-as-size の0.56倍・太字) のまま、字間だけ
+       .18em ではなく .1em にする */
+    .ix-alt-text{ letter-spacing:.1em; padding-left:.1em; }
     /* お問い合わせ: 番号の横のテキストは必ず1行で表示する。
        入力欄ラベル (.cf-label) は flex のため、そのままだと
        長い注記 (.cq-note) に押されてラベル自体が折り返し
@@ -3436,12 +3354,13 @@
        index にも左下に言語選択を表示する。
        詳細ページのある作品はクリックで詳細へ。↗ マークは置かない。
        ホバーでは、詳細ページのある作品は画像が図面に切り替わり、
-       ページのない作品 (柴又 / N Studio / 門扉) は「soon...」
+       ページのない作品 (柴又 / N Studio / 門扉) は「設計中」
        (index ではクリックしても拡大表示しない)、
        about の3点はグレー表示のみ。AS公式サイトへ飛ぶ作品は
        通常時は画像の中央にリンク先のロゴ「AS」を重ね、
-       ホバー (携帯版はタップ) で「ASの公式サイトを開く」
-       ボタンが出る。AS作品のリンク先はAS公式
+       ホバー (携帯版は1回目のタップ) で「AS」は同じ位置に
+       残ったまま、その下に下線付きの「公式サイト↗」が出て、
+       押すと確認を挟まずそのまま飛ぶ。AS作品のリンク先はAS公式
        サイトで実在を確認したものだけ: 濱江段=JUT COMPLEX、
        N studio=N PHOTO STUDIO、V&A=V&A Exhibition Road。
        米洲はAS公式サイトのトップページへリンクする -->
@@ -3453,13 +3372,13 @@
         <button type="button" class="ix-card" data-cat="residence" data-open="sendagi"><span class="ix-media"><img class="ix-main" src="./img-002.jpg" alt="千駄木の住宅" /><span class="ix-alt" aria-hidden="true"><img src="./img-124.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">千駄木の住宅</span><span class="kg-en">House in Sendagi</span></span><span class="ix-line">residence, 2019</span></span></button>
         <button type="button" class="ix-card" data-cat="residence renovation" data-open="tsujido"><span class="ix-media"><img class="ix-main" src="./img-008.jpg" alt="辻堂の減築" /><span class="ix-alt" aria-hidden="true"><img src="./img-125.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">辻堂の減築</span><span class="kg-en">House Reduction in Tsujido</span></span><span class="ix-line">residence, renovation, 2020-22</span></span></button>
         <button type="button" class="ix-card" data-cat="art-project" data-open="yahiko"><span class="ix-media"><img class="ix-main" src="./img-005.jpg" alt="弥彦村アートプロジェクト" /><span class="ix-alt" aria-hidden="true"><img src="./img-024.jpg" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">弥彦村アートプロジェクト</span><span class="kg-en">Yahiko Village Art Project</span></span><span class="ix-line">art project, 2021-</span></span></button>
-        <button type="button" class="ix-card" data-cat="hotel"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
-        <button type="button" class="ix-card" data-cat="photo-studio"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
-        <button type="button" class="ix-card" data-cat="exterior"><span class="ix-media"><img class="ix-main" src="./img-105.jpg" alt="2つの家の門扉" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
-        <a class="ix-card ix-card--as" data-cat="cultural-center" href="https://as-associates.jp/project/jut-complex" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-126.jpg" alt="濱江段多目的センター" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター</span><span class="kg-en">Hamajiang Multi-purpose Center</span></span><span class="ix-line">cultural center, 2017</span></span></a>
-        <a class="ix-card ix-card--as" data-cat="shop" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-127.jpg" alt="米洲日本橋店" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店</span><span class="kg-en">Beishu Nihonbashi</span></span><span class="ix-line">shop, 2014</span></span></a>
-        <a class="ix-card ix-card--as" data-cat="photo-studio" href="https://as-associates.jp/project/n-photo-studio" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-128.jpg" alt="N studio" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line">N studio</span><span class="ix-line">photo studio, 2013</span></span></a>
-        <a class="ix-card ix-card--as" data-cat="competition" href="https://as-associates.jp/project/v-a-exhibition-road" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-129.jpg" alt="V&amp;A EXHIBITION ROAD" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line">V&amp;A EXHIBITION ROAD</span><span class="ix-line">competition, 2011</span></span></a>
+        <button type="button" class="ix-card" data-cat="hotel"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-alt ix-alt-text" aria-hidden="true">設計中</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
+        <button type="button" class="ix-card" data-cat="photo-studio"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-alt ix-alt-text" aria-hidden="true">設計中</span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
+        <button type="button" class="ix-card" data-cat="exterior"><span class="ix-media"><img class="ix-main" src="./img-105.jpg" alt="2つの家の門扉" /><span class="ix-alt ix-alt-text" aria-hidden="true">設計中</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
+        <a class="ix-card ix-card--as" data-cat="cultural-center" href="https://as-associates.jp/project/jut-complex" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-126.jpg" alt="濱江段多目的センター" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="ix-as-btn-text"><span class="kg-jp">公式サイト↗</span><span class="kg-en">Official website↗</span></span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター</span><span class="kg-en">Hamajiang Multi-purpose Center</span></span><span class="ix-line">cultural center, 2017</span></span></a>
+        <a class="ix-card ix-card--as" data-cat="shop" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-127.jpg" alt="米洲日本橋店" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="ix-as-btn-text"><span class="kg-jp">公式サイト↗</span><span class="kg-en">Official website↗</span></span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店</span><span class="kg-en">Beishu Nihonbashi</span></span><span class="ix-line">shop, 2014</span></span></a>
+        <a class="ix-card ix-card--as" data-cat="photo-studio" href="https://as-associates.jp/project/n-photo-studio" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-128.jpg" alt="N studio" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="ix-as-btn-text"><span class="kg-jp">公式サイト↗</span><span class="kg-en">Official website↗</span></span></span></span><span class="ix-lines"><span class="ix-line">N studio</span><span class="ix-line">photo studio, 2013</span></span></a>
+        <a class="ix-card ix-card--as" data-cat="competition" href="https://as-associates.jp/project/v-a-exhibition-road" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-129.jpg" alt="V&amp;A EXHIBITION ROAD" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="ix-as-btn-text"><span class="kg-jp">公式サイト↗</span><span class="kg-en">Official website↗</span></span></span></span><span class="ix-lines"><span class="ix-line">V&amp;A EXHIBITION ROAD</span><span class="ix-line">competition, 2011</span></span></a>
         <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-130.jpg" alt="支えられた記憶" /></span><span class="ix-lines"><span class="ix-line">支えられた記憶</span><span class="ix-line">diploma, 2008</span></span></button>
         <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-131.jpg" alt="4 windows" /></span><span class="ix-lines"><span class="ix-line">4 windows</span><span class="ix-line">Liechtenstein studio 1, 2007</span></span></button>
         <button type="button" class="ix-card ix-zoomonly" data-zoom><span class="ix-media"><img class="ix-main" src="./img-132.jpg" alt="空（カラ）" /></span><span class="ix-lines"><span class="ix-line">空（カラ）</span><span class="ix-line">diploma, 2005</span></span></button>
@@ -3770,24 +3689,6 @@
      中身と表示の切り替えは JS が行う -->
 <div class="lb" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="画像拡大表示">
   <img class="lb-img" id="lbImg" alt="" />
-</div>
-
-<!-- ======= AS作品の外部サイト確認 =======
-     index のAS作品を押すと、外部サイトへ飛ぶ前にここで
-     確認する (PC・スマホ共通)。作品名とリンク先は押した
-     カードから JS が入れる。日英は .kg-jp / .kg-en で
-     左下の言語選択に追従する -->
-<div class="as-confirm" id="asConfirm" hidden>
-  <button type="button" class="as-confirm-x" id="asConfirmX" aria-label="閉じてこのページに戻る / Close and stay on this page"><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
-  <div class="as-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="asConfirmTitle" aria-describedby="asConfirmText">
-    <p class="as-confirm-logo" aria-hidden="true">AS</p>
-    <h2 class="as-confirm-title" id="asConfirmTitle"></h2>
-    <p class="as-confirm-text" id="asConfirmText"><span class="kg-jp">この作品は、大島彩が以前勤めていた設計事務所「AS（旧・青木淳建築計画事務所）」で担当したプロジェクトです。<br />リンク先はAS公式サイト（外部サイト）です。</span><span class="kg-en">Aya Oshima worked on this project at AS (formerly Jun Aoki &amp; Associates), the architecture practice where she previously worked.<br />The link leads to the official AS website (external site).</span></p>
-    <div class="as-confirm-actions">
-      <a class="as-confirm-open" id="asConfirmOpen" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span aria-hidden="true"> ↗</span></a>
-      <button type="button" class="as-confirm-back" id="asConfirmBack"><span class="kg-jp">このページに戻る</span><span class="kg-en">Stay on this page</span></button>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -5006,7 +4907,7 @@ document.querySelectorAll(".ni-grid").forEach(function(grid){
 /* data-zoom の付いた要素は、クリックでその画像1点を拡大表示で開く。
    対象は images (トップ) の詳細ページを持たない作品と、
    index の about 3点 (空（カラ） / 4 windows / 支えられた記憶)。
-   index でホバーが「soon...」になる作品 (柴又のホテル / N Studio /
+   index でホバーが「設計中」になる作品 (柴又のホテル / N Studio /
    2つの家の門扉) には data-zoom を付けず、クリックしても
    拡大表示しない。拡大表示は本来の比率・画角のまま
    切り取らない (.lb-img の作りどおり) */
@@ -5173,9 +5074,9 @@ window.addEventListener("popstate", function(){
   updateEndLinks();
 })();
 
-/* 携帯版 index: soon... のもの (詳細ページがまだ無い作品) は
-   タップで画像が soon... に変わり、もう一度タップで写真に戻る。
-   同時に soon... になるのは1つだけにし、別のものをタップしたら
+/* 携帯版 index: 「設計中」のもの (詳細ページがまだ無い作品) は
+   タップで画像が「設計中」に変わり、もう一度タップで写真に戻る。
+   同時に「設計中」になるのは1つだけにし、別のものをタップしたら
    前のものは写真に戻す。PC ではホバーの差し替えのまま変えない */
 (function(){
   var cards = Array.prototype.slice.call(
@@ -5185,96 +5086,33 @@ window.addEventListener("popstate", function(){
   cards.forEach(function(card){
     card.addEventListener("click", function(){
       if(window.innerWidth > 760) return;
-      var was = card.classList.contains("is-soon");
-      cards.forEach(function(c){ c.classList.remove("is-soon"); });
-      if(!was) card.classList.add("is-soon");
+      var was = card.classList.contains("is-designing");
+      cards.forEach(function(c){ c.classList.remove("is-designing"); });
+      if(!was) card.classList.add("is-designing");
     });
   });
 })();
 
-/* AS作品 (index でAS公式サイトへリンクする4点) は、外部
-   サイトへ飛ぶ前にまず確認 (.as-confirm) を出す。PC では
-   ホバーで画像の中央に「ASの公式サイトを開く」ボタンが
-   出た状態で押すと確認が出る。携帯版 (〜760px) では
-   1回目のタップで画像の位置にボタンを出し
-   (.is-as-open、同時に出るのは1つだけ。別のAS作品を
-   タップしたら前のものは「AS」の表示に戻る)、
-   もう一度タップすると確認を出す。「ASの公式サイトを開く」で従来
-   どおり新しいタブでカードのリンク先を開き、「この
-   ページに戻る」・画面右上の×印・幕のクリック・Esc で
-   index にそのまま留まる。作品名はカードのキャプション
-   1行目 (日英の .kg-jp / .kg-en を含む) をそのまま移すため、
-   言語選択にも追従する。修飾キー付きクリック (新しい
-   タブで開く等の明示操作) はブラウザの通常動作に任せる */
+/* AS作品 (index でAS公式サイトへリンクする4点) は、確認を
+   挟まずそのまま AS 公式サイトへ飛ぶ。PC ではホバーで
+   「AS」の下に出る「公式サイト↗」を押しても、カードの
+   どこを押しても、リンクの通常動作で新しいタブに開く。
+   携帯版 (〜760px) だけは1回目のタップで「公式サイト↗」を
+   出すだけにし (.is-as-open、同時に出るのは1つだけ。
+   別のAS作品をタップしたら前のものは写真の表示に戻る)、
+   もう一度押したらリンクの通常動作でそのまま飛ぶ */
 (function(){
-  var box = document.getElementById("asConfirm");
-  if(!box) return;
-  var title = document.getElementById("asConfirmTitle");
-  var openLink = document.getElementById("asConfirmOpen");
-  var backBtn = document.getElementById("asConfirmBack");
-  var xBtn = document.getElementById("asConfirmX");
-  var lastCard = null;
-  function show(card){
-    lastCard = card;
-    var line = card.querySelector(".ix-line");
-    title.innerHTML = line ? line.innerHTML : "";
-    openLink.href = card.href;
-    box.hidden = false;
-    document.documentElement.classList.add("as-confirm-open");
-    /* 表示直後のフェードのため、hidden を外した次の
-       フレームで is-open を付ける */
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){ box.classList.add("is-open"); });
-    });
-    backBtn.focus();
-  }
-  function hide(returnFocus){
-    box.classList.remove("is-open");
-    box.hidden = true;
-    document.documentElement.classList.remove("as-confirm-open");
-    if(returnFocus && lastCard) lastCard.focus();
-    lastCard = null;
-  }
   var asCards = Array.prototype.slice.call(
     document.querySelectorAll('a.ix-card[href^="https://as-associates.jp/"]'));
   asCards.forEach(function(card){
     card.addEventListener("click", function(e){
-      if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if(window.innerWidth > 760) return;
+      if(card.classList.contains("is-as-open")) return;
       e.preventDefault();
-      /* 携帯版は1回目のタップでボタンを出すだけにし、
-         もう一度タップしたら確認を出す */
-      if(window.innerWidth <= 760 && !card.classList.contains("is-as-open")){
-        asCards.forEach(function(c){ c.classList.remove("is-as-open"); });
-        card.classList.add("is-as-open");
-        return;
-      }
-      show(card);
+      asCards.forEach(function(c){ c.classList.remove("is-as-open"); });
+      card.classList.add("is-as-open");
     });
   });
-  backBtn.addEventListener("click", function(){ hide(true); });
-  xBtn.addEventListener("click", function(){ hide(true); });
-  /* 「ASの公式サイトを開く」はリンクの通常動作
-     (新しいタブ) に任せ、確認だけ閉じる */
-  openLink.addEventListener("click", function(){ hide(true); });
-  box.addEventListener("click", function(e){
-    if(e.target === box) hide(true);
-  });
-  document.addEventListener("keydown", function(e){
-    if(box.hidden) return;
-    if(e.key === "Escape"){
-      e.stopPropagation();
-      hide(true);
-    } else if(e.key === "Tab"){
-      /* フォーカスは×印と2つのボタンの間だけを巡る */
-      var items = [xBtn, openLink, backBtn];
-      var i = items.indexOf(document.activeElement);
-      e.preventDefault();
-      var next = e.shiftKey
-        ? items[(i <= 0 ? items.length : i) - 1]
-        : items[(i + 1) % items.length];
-      next.focus();
-    }
-  }, true);
 })();
 </script>
 </body>
