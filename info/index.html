@@ -4870,7 +4870,23 @@ function lbShow(){
     lbPhotoCreditEl.textContent = lbCreditText(lbCreditOf(lbList[lbIdx]));
   }
 }
-function lbMove(d){ if(lbList.length < 2) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); }
+/* スマホ版 index から開く拡大表示 (.lb-from-index の携帯幅) は、
+   1件だけを見て閉じるものにする: 画面の左半分 / 右半分の
+   タップでも前後の画像・作品へは送らない (矢印・分数は
+   CSS で非表示のまま、←→ キーでも送らない)。
+   閉じる操作 (戻る矢印 / close / Esc / 背景クリック) は
+   そのまま残す。PC 版 index・スマホ版トップから開く
+   拡大表示は従来どおり左右クリック・矢印・←→ キーで送れる */
+function lbIndexSingle(){
+  return lb.classList.contains("lb-from-index") &&
+    window.matchMedia("(max-width: 760px)").matches;
+}
+function lbMove(d){
+  if(lbIndexSingle()) return;
+  if(lbList.length < 2) return;
+  lbIdx = (lbIdx + d + lbList.length) % lbList.length;
+  lbShow();
+}
 function lbCloseFn(){
   lb.hidden = true;
   var z = lb.querySelector(".ni-zoom");
@@ -5132,7 +5148,10 @@ var sixaZoomXBtn = document.getElementById("sixaZoomX");
 if(sixaZoomXBtn) sixaZoomXBtn.addEventListener("click", function(){ zoomCloseFn(); });
 /* グループ表示では、写真の表示範囲 (.ni-zoom) の左半分 /
    右半分のクリックで前 / 次へ移動する (作品詳細の全画面表示と
-   同じ判定・同じ矢印カーソル)。単独表示は1点だけのため
+   同じ判定・同じ矢印カーソル)。ただしスマホ版 index から
+   開いた拡大表示だけは1件だけを見て閉じるもののため、
+   左右半分をタップしても送らない (lbMove 側で止める)。
+   単独表示は1点だけのため
    写真の範囲のクリックで閉じる (左テキスト・タイトルの
    クリックでは閉じない。外部リンク「AS」もそのまま押せる) */
 var lbZoom = lb.querySelector(".ni-zoom");
@@ -5145,12 +5164,12 @@ function lbZoomSide(e){
 }
 if(lbZoom){
   lbZoom._applyCursor = function(){
-    var side = (!lb.classList.contains("lb-single") && lastMouse) ? lbZoomSide(lastMouse) : 0;
+    var side = (!lb.classList.contains("lb-single") && !lbIndexSingle() && lastMouse) ? lbZoomSide(lastMouse) : 0;
     lbZoom.classList.toggle("cur-prev", side < 0);
     lbZoom.classList.toggle("cur-next", side > 0);
   };
   lbZoom.addEventListener("mousemove", function(e){
-    var side = (lb.classList.contains("lb-single")
+    var side = (lb.classList.contains("lb-single") || lbIndexSingle()
       || (e.target.closest && e.target.closest(".ni-zoom-nav"))) ? 0 : lbZoomSide(e);
     lbZoom.classList.toggle("cur-prev", side < 0);
     lbZoom.classList.toggle("cur-next", side > 0);
