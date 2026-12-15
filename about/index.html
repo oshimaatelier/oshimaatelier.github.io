@@ -27,7 +27,7 @@
 <meta property="og:url" content="https://oshimaatelier.com/about/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="大島アトリエ" />
-<meta property="og:image" content="https://oshimaatelier.com/img-106.jpg" />
+<meta property="og:image" content="https://oshimaatelier.com/favicon.png" />
 <meta name="twitter:card" content="summary_large_image" />
 
 <style>
@@ -93,35 +93,36 @@
        一致させる (margin-bottom)。通常表示の左右の縦線も
        拡大表示の縦線の長さを基本とし、上端・下端とも拡大表示と
        寸分違わず一致させる (下端はこのライン)。
-       最後までスクロールしたときの末尾の画像の下端だけは、
-       左テキスト列の末尾の行の下部のライン
-       (画面下端から110px上) に合わせる
-       (.ni::before / ::after と .ni-grid の下余白参照)。
-       写真グリッド (.ni-grid) 自体は画面下端まで届かせ、
-       スクロール途中は画像を画面端まで表示する。
-       言語表記本体もこの変数で置くため、両者は常に同じ値になる */
+       スクロールする素材は縦線の範囲からはみ出させない:
+       右の写真グリッド (.ni-grid) の表示範囲も上端は素材の
+       開始ライン (var(--start-line) = 縦線の上端)、下端は
+       このライン (縦線の下端) までとし、画像はその範囲で
+       消える。言語表記本体もこの変数で置くため、両者は
+       常に同じ値になる */
     --lang-pad:max(env(safe-area-inset-bottom, 0px), clamp(16px,2vw,36px));
-    /* 作品詳細の下余白: .ni の下 padding は 0 とし、通常表示の
-       写真グリッドは画面下端まで届かせ、スクロール途中は
-       画像を画面端まで表示する。言語表記の下部のライン
-       (画面下端から --lang-pad 上) で止めるのは拡大写真の
-       表示範囲と、通常表示・拡大表示に共通の左右の縦線。テキスト列 (.ni-left) は他ページの
-       テキストスクロール列と同じ下余白 (110px) を末尾に作り、
-       最後までスクロールしたとき末尾の行が左下の言語表示
-       (jp, en) の上に来て、jp, en がテキストに隠れず見える
-       ようにする (.ni-left の padding-bottom 参照)。
-       通常表示では、最後までスクロールしたときの末尾の
-       画像の下端は、テキスト末尾の行と同じ画面下端から
-       110px上のラインに揃える (PC の .ni-grid の
-       padding-bottom。表示範囲自体は画面下端までのままなので、
-       途中の画像は画面端まで見える)。左右の縦線の下端は
-       そこではなく、拡大表示の縦線と同じ言語表記のライン
-       (画面下端から --lang-pad 上) で止め、縦線の長さは
-       拡大表示を基本として上端・下端とも一致させる。スマホ版はテキストと
-       画像が縦積みでこのライン合わせは無いため、末尾の
-       余白は従来どおり --detail-end (--lang-pad) のまま。
-       スクロールの途中では従来どおりテキストは jp, en の上を
-       通る (固定表示のまま位置も変えない) */
+    /* 左テキスト列 (.ni-left) の表示範囲の下端 = 言語表記
+       (jp, en) の上に引く横線の位置 (画面下端からの距離、
+       単一の定義): 言語表記の行ボックスの下端
+       (画面下端から --lang-pad 上) に行高
+       (clamp(21px,1.6vw,27px) × 1.3) を足した行ボックスの
+       上端から、さらに列間 (--grid-gap) だけ上に置く。
+       テキストはこの横線までで切れ、言語表記の上を通らない。
+       横線自体は .ni-left::after でこの位置のすぐ下に引く */
+    --detail-text-bottom:calc(var(--lang-pad) + clamp(21px,1.6vw,27px) * 1.3 + var(--grid-gap));
+    /* 作品詳細の下余白: .ni の下 padding は 0 とする。
+       スクロール途中も素材は縦線の範囲からはみ出さない:
+       右の画像は縦線の上端 (開始ライン) から下端
+       (画面下端から --lang-pad 上) の範囲で消え、左の
+       テキストは上端は開始ライン、下端は言語表記の上の
+       横線 (画面下端から --detail-text-bottom 上) までで
+       消える。最後までスクロールしたときの末尾の位置は
+       従来どおり、テキスト末尾の行の下部も末尾の画像の
+       下端も画面下端から110px上のラインに揃えるため、
+       各列の padding-bottom は110pxから表示範囲の下端の
+       画面下端からの距離を差し引いた値にする
+       (.ni-left / .ni-grid の PC 指定参照)。スマホ版は
+       テキストと画像が縦積みでこのライン合わせは無いため、
+       末尾の余白は従来どおり --detail-end (--lang-pad) のまま */
     --detail-bottom:0px;
     --detail-end:var(--lang-pad); }
   *{ box-sizing:border-box; }
@@ -1811,17 +1812,17 @@
      box-sizing:border-box のため左端は変わらず、本文・情報
      リストの右端 (両端揃えの右ライン含む) だけが1文字分
      内側へ移り、info と統一される */
-  /* テキスト列の下余白は他ページのテキストスクロール列
-     (.info-col--text / .about-split-left / .news-scroll) と
-     全く同じ 110px にする: 最後までスクロールしたとき、
-     末尾の行が左下の言語表記 (jp, en) の行より上に来て、
-     jp, en がテキストに隠れずに見える。言語表記の占有高は
-     --lang-pad + 文字の行高 (約43〜71px) なので 110px で
-     確実にクリアする。拡大表示 (.is-zoom) 中も同じ要素・
-     同じ規則のまま効く。写真グリッド (.ni-grid) の表示範囲は
-     画面下端まで届かせ、スクロール途中は画像を画面端まで
-     表示し、最後までスクロールしたときだけ末尾の画像の下に
-     余白を作る (--detail-end 参照) */
+  /* テキスト列の表示範囲は PC では縦線の範囲に収める
+     (下の PC 指定参照): 上端は素材の開始ライン、下端は
+     言語表記 (jp, en) の上の横線までで、スクロール途中も
+     テキストはその範囲からはみ出さず、jp, en の上を
+     通らない。最後までスクロールしたときの末尾の行の
+     下部は従来どおり画面下端から110px上のラインに来る
+     よう、PC では padding-bottom を110pxから横線の位置
+     (--detail-text-bottom) を差し引いた値にする。
+     拡大表示 (.is-zoom) 中も同じ要素・同じ規則のまま効く。
+     ここの padding-bottom:110px は PC 指定で上書きされる
+     前の基準値 (スマホでは下の携帯ブロックで 0 にする) */
   .ni-left{ grid-column:1; grid-row:2; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:110px; padding-right:.8125rem; scrollbar-width:none; -ms-overflow-style:none; }
   .ni-left::-webkit-scrollbar{ display:none; width:0; height:0; }
   /* 作品名 (.ni-title) はスマホ専用の固定タイトル行
@@ -1839,6 +1840,30 @@
   @media(min-width:761px){ .ni-title{ display:block; } }
   /* ＋/− 切り替えボタンはスマホ版の作品詳細だけに置く (PC では出さない) */
   .ni-toggle{ display:none; }
+  /* 戻る矢印 (.ni-back) は PC 版だけ、作品タイトル
+     (.ni-title: 第2列・第1行) のすぐ左 (第1列・第1行、
+     左テキスト列の上) に置く。矢印の形・大きさ・ホバー時の
+     グレーは拡大表示の矢印 (.lb-btn / .lb-arrow) と全く
+     同じものを使い、縦位置はタイトル文字の行の中央に
+     合わせる。横位置は矢印の軸の右端 (SVG の x=69、
+     表示幅の 69/72 の位置) を、その下のテキストの右ライン
+     (第1列の右端から本文右余白 .8125rem 内側) に寸分
+     違わず揃える: ボタンの右端は軸の右端より表示幅の
+     3/72 だけ右にあるため、margin-right は .8125rem から
+     その分を差し引いた値にする。押すと来た画面へ戻り、
+     その画面で見ていた位置まで復元する (JS の histGo)。
+     スマホ版はタイトルが左端にあり左に置く場所が無いため
+     出さない */
+  .ni > .ni-back{ display:none; }
+  @media(min-width:761px){
+    .ni > .ni-back{ display:flex; grid-column:1; grid-row:1;
+      justify-self:end; align-self:center; position:relative;
+      /* 固定ヘッダー (.sixa-head, z-index:120) の帯が
+         タイトル行の上に重なるため、矢印はその上に出して
+         押せるようにする (拡大表示の矢印の組と同じ扱い) */
+      z-index:130;
+      margin-right:calc(.8125rem - clamp(46px,4vw,56px) * 3 / 72); }
+  }
   /* スマホ版 info の about 右列に出す大島のポートレート
      (PC では出さない。出し分けは下の携帯ブロックで行う) */
   .about-portrait--m{ display:none; }
@@ -1876,85 +1901,84 @@
   /* 作品詳細の通常表示でも、拡大表示 (.ni-zoom) と同じ
      画像エリア (第2〜4列) の左右の境界に縦線を表示する
      (太さ・色は拡大表示の縦線と全く同じ .5px #111111。
-     上下の横線は引かない)。合わせるのは縦線だけで、
-     スクロール途中は画像を画面下端まで表示する:
-     写真グリッド (.ni-grid) の表示範囲自体は画面下端まで
-     届かせ、末尾の余白 (padding-bottom) は左テキスト列と
-     同じ110pxにして、最後までスクロールしたときの末尾の
-     画像の下端をテキスト末尾の行の下部のラインに合わせる。
-     縦線は
-     グリッドの枠ではなく .ni の疑似要素で別に引く
-     (枠にすると画像エリアの下端まで線が伸びてしまう)。
+     画像エリアの上下の横線は引かない)。
+     スクロールする素材は縦線の範囲からはみ出させない:
+     テキスト列 (.ni-left) と写真グリッド (.ni-grid) の
+     表示範囲の上端はどちらも素材の開始ライン
+     (var(--start-line) = 縦線の上端) で止め、スクロール
+     してもヘッダーや作品タイトルの背後へは通らない。
+     下端は右の画像は縦線の下端 (言語表記の下部のライン =
+     画面下端から --lang-pad 上) までとし、画像は縦線の
+     範囲で消える。左のテキストは言語表記 (jp, en) の上に
+     横線を引き、その横線 (画面下端から
+     --detail-text-bottom 上) までで消えるため、テキストが
+     jp, en の上を通ることはない。横線の太さ・色は縦線や
+     テキスト内の区切り線と同じ .5px #111111 で、左端・
+     右端はテキスト内の区切り線 (.ni-data / .ni-desc--long)
+     と揃える (左端は画面端から --edge-offset、幅は
+     1列分から本文右余白 .8125rem を引いた値)。
+     最後までスクロールしたときの末尾の位置は従来どおり
+     テキスト末尾の行の下部も末尾の画像の下端も画面下端
+     から110px上のラインに揃えるため、各列の
+     padding-bottom は110pxから表示範囲の下端の画面下端
+     からの距離を差し引いた値にする。
+     縦線はグリッドの枠ではなく .ni の疑似要素で別に引く。
      縦線の長さは拡大表示の縦線を基本とし、横位置・上端・
      下端とも拡大表示と寸分違わず一致させる: 上端は素材の
      開始ライン (var(--start-line) = 拡大表示の上端)、下端は
      拡大表示の下端と同じ言語表記のライン
-     (画面下端から --lang-pad 上) で止める。末尾の画像の
-     下端 (画面下端から110px上) とは合わせない。
+     (画面下端から --lang-pad 上) で止める。
      横位置は拡大表示の枠と同じくエリアの内側:
      左線は第2列の左端、右線は第4列の右端から内側へ
-     .5px。左線の left は .ni のパディングボックス
-     (幅 = 画面幅 - .page の左右余白24px) を基準に、
-     第2列左端の位置を式で表したもの
-     (25% + --edge-offset/2 - 6px + --grid-gap/4。
-     --edge-offset は .sixa-bar と同じ
-     clamp(14px,2.1vw,40px))。右線の right は
-     --edge-offset - 12px (.ni の右パディング)。
-     画像の左右位置・幅は拡大表示の枠の内側と変えない
-     ため、グリッドには枠の太さ分 (.5px) の左右
+     .5px。画像の左右位置・幅は拡大表示の枠の内側と
+     変えないため、グリッドには枠の太さ分 (.5px) の左右
      パディングを付け、線はその帯の中に引く。
      拡大表示中は .ni-zoom 自体の枠が同じ位置に線を
-     引くため、疑似要素の線は出さない。
-     左テキスト列は従来どおり画面下端まで突き抜ける。
+     引くため、疑似要素の縦線は出さない (左の横線は
+     拡大表示中もそのまま出す)。
      あわせて左テキスト列の開始ラインを画像の開始ライン
      (画像の上端) に合わせる: テキスト列と画像エリアは
      同じ第2行の上端から始まるが、本文1行目は行間1.9の
      半行間 (.8125rem × (1.9-1)/2 = .3656rem) の分だけ
      字面の上端が画像の上端より下がって見えるため、
      先頭の短い文章をその分だけ上げ、字面の上端を
-     画像の上端に一致させる。テキスト列全体が同じ量だけ
-     上がるため、短い文章・情報・長い文章の間の間隔は
-     変わらない。拡大表示中も同じテキスト列のままなので
-     テキストの位置は切り替えで動かない。
-     狭い画面 (1列積み) では縦線もこの上げも行わない。
-     テキスト列 (.ni-left) と写真グリッド (.ni-grid) は
-     どちらも表示範囲を画面の上端まで伸ばす: 負マージンで
-     箱を第2行の上端 (素材開始ライン) から画面上端まで
-     伸ばし、伸ばした分を padding-top で戻すため、
-     スクロール前の開始位置は一切変わらず、スクロール
-     したときだけテキストも画像もヘッダー (背景なし) と
-     作品タイトル (.ni-title) の背後を通って画面上端まで
-     見える。下端は従来どおり画面下端まで届いている
-     (末尾の余白は各列の padding-bottom のまま)。
-     タイトルは画像の上に残すため z-index で前面に置く
-     (背景は付けない)。縦線は拡大表示の縦線の長さを基本とし、
-     開始ラインから言語表記のライン
-     (画面下端から --lang-pad 上) までで、
-     画面上端までは伸ばさない。
-     縦線は .ni 基準の絶対配置にはしない: .ni の高さや
-     位置 (100dvh の解釈・スクロール復元・内容量による
-     ずれ) に引きずられると、作品によっては下端が
-     言語表記のラインより上で止まって短く見えるため、
-     画面 (ビューポート) 基準の固定配置にし、下端を
-     画面下端から --lang-pad 上に寸分違わず固定する。
-     横位置は従来と全く同じ画面上の位置になるよう
-     換算する: 左線は従来 .page の左余白12px +
-     (.ni の幅 = 画面幅-24px) の25% + --edge-offset/2
-     - 6px + --grid-gap/4 で、画面基準では
-     25vw + --edge-offset/2 + --grid-gap/4 と同値。
-     右線は画面右端から --edge-offset の位置で従来と同値。
+     画像の上端に一致させる。ただし表示範囲の上端は
+     開始ラインのままなので、スクロールしたテキストは
+     開始ラインで切れる。拡大表示中も同じテキスト列の
+     ままなのでテキストの位置は切り替えで動かない。
+     狭い画面 (1列積み) では縦線も横線もこの上げも行わない。
+     縦線と横線は画面 (ビューポート) 基準の固定配置にし、
+     .ni の高さや位置に引きずられないようにする。
+     左の縦線の横位置は画面基準で
+     25vw + --edge-offset/2 + --grid-gap/4、右の縦線は
+     画面右端から --edge-offset の位置。
      表示中の作品詳細ビューが display:none の間は
      疑似要素も描かれないため、他ページには出ない */
   @media(min-width:761px){
     .ni{ position:relative; }
-    .ni-left, .ni-grid{ margin-top:calc(-1 * var(--start-line)); padding-top:var(--start-line); }
     .ni-title{ position:relative; z-index:3; }
     .ni::before, .ni::after{ content:""; position:fixed; top:var(--start-line); bottom:var(--lang-pad);
       width:.5px; background:#111111; pointer-events:none; z-index:2; }
     .ni::before{ left:calc(25vw + clamp(14px,2.1vw,40px) / 2 + var(--grid-gap) / 4); }
     .ni::after{ right:clamp(14px,2.1vw,40px); }
     .view-detail.is-zoom .ni::before, .view-detail.is-zoom .ni::after{ display:none; }
-    .ni-grid{ padding-left:.5px; padding-right:.5px; padding-bottom:110px; }
+    /* 左テキスト: 下端は言語表記の上の横線まで。
+       margin-bottom で表示範囲の下端を横線の位置に止め、
+       padding-bottom で末尾の行を従来の110pxラインに保つ */
+    .ni-left{ margin-bottom:var(--detail-text-bottom);
+      padding-bottom:calc(110px - var(--detail-text-bottom)); }
+    /* 言語表記の上の横線: テキストの表示範囲の下端の
+       すぐ下に、テキスト内の区切り線と同じ左端・右端で引く */
+    .ni-left::after{ content:""; position:fixed; left:var(--edge-offset);
+      bottom:calc(var(--detail-text-bottom) - .5px);
+      width:calc((100vw - 2 * var(--edge-offset) - 3 * var(--grid-gap)) / 4 - .8125rem);
+      height:.5px; background:#111111; pointer-events:none; z-index:2; }
+    /* 右の画像: 下端は縦線の下端まで。margin-bottom で
+       表示範囲の下端を縦線の下端に止め、padding-bottom で
+       末尾の画像を従来の110pxラインに保つ */
+    .ni-grid{ margin-bottom:var(--lang-pad);
+      padding-left:.5px; padding-right:.5px;
+      padding-bottom:calc(110px - var(--lang-pad)); }
     .ni-left > .ni-desc:first-child{ margin-top:-.3656rem; }
   }
   .ni-col{ flex:1; min-width:0; display:flex; flex-direction:column; gap:var(--grid-gap); }
@@ -1988,10 +2012,10 @@
      第3行 (クレジットの行) を足し、そこに .ni-zoombar を置く。
      左下の言語選択は第1列の
      下にあり、全画面中も位置を変えない。左テキスト列は
-     第3行の分も占有して画面下端まで突き抜けるため
-     (下の .view-detail.is-zoom .ni-left 参照)、テキストの
-     見切れる位置は画像の下端ではなく通常表示と同じ
-     画面下端になる。
+     第3行の分も占有するが (下の .view-detail.is-zoom
+     .ni-left 参照)、表示範囲の下端は通常表示と同じく
+     言語表記の上の横線で止まるため、テキストの見切れる
+     位置は通常表示と変わらない。
      切り替えは JS が .view-detail へ .is-zoom を付け外しして
      行い、.is-zoom の間は写真グリッドを隠す。ヘッダー右上の
      「close」/ Esc で閉じると詳細グリッドに戻る (縦線で囲まれた
@@ -2038,15 +2062,15 @@
     /* 全画面中だけ第3行 (コントロール行) を足す。通常表示では
        行を足さず、テキスト・画像の開始位置と高さは変えない */
     .view-detail.is-zoom .ni{ grid-template-rows:calc(clamp(21px,1.6vw,27px) * 1.3) minmax(0,1fr) auto; }
-    /* 左テキスト列 (.ni-left) は全画面中も通常表示と同じように
-       画面の下端まで突き抜ける: 第3行 (コントロール行) は
-       右側 (第2〜4列) だけの行なので、第1列のテキストは
-       第2行から第3行の終わりまでを占有させ (grid-row:2 / 4)、
-       列の下端を .ni の下端 = 画面下端 (下 padding は
-       --detail-bottom = 0) に一致させる。これにより見切れる
-       位置が通常表示と変わらず、テキストは左下の言語選択
-       (jp, en) の上を通って画面端まで届く。コントロール行と
-       テキスト列は列が違うため重ならない */
+    /* 左テキスト列 (.ni-left) は全画面中も通常表示と同じ
+       表示範囲にする: 第3行 (コントロール行) は右側
+       (第2〜4列) だけの行なので、第1列のテキストは
+       第2行から第3行の終わりまでを占有させる
+       (grid-row:2 / 4)。下端は通常表示の margin-bottom
+       (--detail-text-bottom) のまま言語表記の上の横線で
+       止まるため、見切れる位置が通常表示と変わらず、
+       テキストは左下の言語選択 (jp, en) の上を通らない。
+       コントロール行とテキスト列は列が違うため重ならない */
     .view-detail.is-zoom .ni-left{ grid-row:2 / 4; }
     /* ===== 拡大表示の画像の表示範囲の下端 = 言語表記の下部のライン =====
        3列分領域 (.ni-zoom) は第2行だけではコントロール行
@@ -2056,8 +2080,9 @@
        画面下端に一致するため、領域の下端は画面下端から
        --lang-pad だけ上 = 言語表記 (jp, en) の文字の行ボックスの
        下端 (画面下端から --lang-pad 上) と寸分違わず一致する。
-       左テキスト列 (.ni-left) は従来どおり第2〜3行を占有して
-       画面下端まで突き抜け、言語表記の位置も変えない */
+       左テキスト列 (.ni-left) は第2〜3行を占有するが
+       下端は言語表記の上の横線で止まり、言語表記の
+       位置も変えない */
     .view-detail.is-zoom .ni-zoom{ grid-row:2 / 4; margin-bottom:var(--lang-pad); }
     /* クレジットの行 (.ni-zoombar) は表示範囲には重ねない:
        領域の下端 (画面下端から --lang-pad 上) より下の余白
@@ -3400,6 +3425,7 @@
         </div>
       </div>
       <h1 class="ni-title"><span class="kg-jp">BATHHOUSE</span><span class="kg-en">BATHHOUSE</span></h1>
+      <button type="button" class="lb-btn ni-back" aria-label="元の画面に戻る"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button>
       <button type="button" class="ni-toggle" aria-expanded="false" aria-label="情報と本文を表示"><span class="ni-t-dots"><i></i><i></i><i></i></span><span class="ni-t-h"></span></button>
       <div class="ni-grid">
         <img src="./img-001.jpg" data-photo="masafumi tsuji" alt="BATHHOUSE — 写真" />
@@ -3466,6 +3492,7 @@
         </div>
       </div>
       <h1 class="ni-title"><span class="kg-jp">59FU</span><span class="kg-en">59FU</span></h1>
+      <button type="button" class="lb-btn ni-back" aria-label="元の画面に戻る"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button>
       <button type="button" class="ni-toggle" aria-expanded="false" aria-label="情報と本文を表示"><span class="ni-t-dots"><i></i><i></i><i></i></span><span class="ni-t-h"></span></button>
       <div class="ni-grid">
         <img src="./img-003.jpg" data-photo="daichi ano" alt="59FU — 写真" />
@@ -3535,6 +3562,7 @@
         </div>
       </div>
       <h1 class="ni-title"><span class="kg-jp">弥彦村アートプロジェクト</span><span class="kg-en">Yahiko Village Art Project</span></h1>
+      <button type="button" class="lb-btn ni-back" aria-label="元の画面に戻る"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button>
       <button type="button" class="ni-toggle" aria-expanded="false" aria-label="情報と本文を表示"><span class="ni-t-dots"><i></i><i></i><i></i></span><span class="ni-t-h"></span></button>
       <div class="ni-grid">
         <img src="./img-005.jpg" alt="弥彦村アートプロジェクト — 写真" />
@@ -3575,6 +3603,7 @@
         </div>
       </div>
       <h1 class="ni-title"><span class="kg-jp">千駄木の住宅</span><span class="kg-en">House in Sendagi</span></h1>
+      <button type="button" class="lb-btn ni-back" aria-label="元の画面に戻る"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button>
       <button type="button" class="ni-toggle" aria-expanded="false" aria-label="情報と本文を表示"><span class="ni-t-dots"><i></i><i></i><i></i></span><span class="ni-t-h"></span></button>
       <div class="ni-grid">
         <img src="./img-002.jpg" data-photo="anna nagai" alt="千駄木の住宅 — 写真" />
@@ -3640,6 +3669,7 @@
         </div>
       </div>
       <h1 class="ni-title"><span class="kg-jp">辻堂の減築</span><span class="kg-en">House Reduction in Tsujido</span></h1>
+      <button type="button" class="lb-btn ni-back" aria-label="元の画面に戻る"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button>
       <button type="button" class="ni-toggle" aria-expanded="false" aria-label="情報と本文を表示"><span class="ni-t-dots"><i></i><i></i><i></i></span><span class="ni-t-h"></span></button>
       <div class="ni-grid">
         <img src="./img-008.jpg" alt="辻堂の減築 — 模型写真" />
@@ -3822,7 +3852,7 @@ var PATH_ROUTES = { "/":{name:"projects"}, "/index/":{name:"index"}, "/info/":{n
   "/workflow/":{name:"info",pane:"flow"}, "/contact/":{name:"info",pane:"contact"},
   "/bathhouse/":{name:"bathhouse"}, "/59fu/":{name:"59fu"}, "/yahiko/":{name:"yahiko"},
   "/sendagi/":{name:"sendagi"}, "/tsujido/":{name:"tsujido"} };
-var PAGE_META = {"/": ["大島アトリエ | 大島彩", "大島アトリエは、東京を拠点に活動する設計事務所です。住宅、集合住宅、店舗、オフィス、ホテルの設計のほか、作家とのコラボレーションも手がけています。", "img-001.jpg"], "/index/": ["index | 大島アトリエ", "大島アトリエの作品一覧。BATHHOUSE、59FU、千駄木の住宅、辻堂の減築、弥彦村アートプロジェクトなど。", "img-001.jpg"], "/info/": ["info | 大島アトリエ", "大島アトリエについて、お知らせ、ご依頼からの流れ、お問い合わせ。", "img-106.jpg"], "/about/": ["私たちについて | 大島アトリエ", "大島アトリエは、東京を拠点に活動する設計事務所です。住宅、集合住宅、店舗、オフィス、ホテルの設計のほか、作家とのコラボレーションも手がけています。", "img-106.jpg"], "/news/": ["お知らせ | 大島アトリエ", "大島アトリエのお知らせ。掲載、受賞、講義などの最新情報。", "img-106.jpg"], "/workflow/": ["ご依頼からの流れ | 大島アトリエ", "大島アトリエへご依頼いただく際の流れ。ご相談から設計、工事、引き渡しまで。", "img-106.jpg"], "/contact/": ["お問い合わせ | 大島アトリエ", "大島アトリエへのお問い合わせ。家づくり、リノベーション、店舗・施設のご相談、取材・協業のご相談はこちらから。", "img-106.jpg"], "/bathhouse/": ["BATHHOUSE | 大島アトリエ", "伊豆のLDK住宅を、リビングバスが置かれた色彩豊かな別荘にリノベーションしました。新たに海が望める場をつくり、また床・壁・天井・カーテン・家具といったものの配置をずらしたり、壁の色をわずかに変えたりして、空間を広く感じ、住宅のどこにいても庭や海、太陽など大きなスケールが感じ取れる別荘となっています。", "img-001.jpg"], "/59fu/": ["59FU | 大島アトリエ", "近隣の自然素材を使って、古民家をカフェに改修しました。テラスの床と手すりには防腐処理したアコヤ材という木材を用い、雪が落ちる可動式屋根も開発して、積雪地域の屋外でも長持ちするつくりとなっています。周囲の自然から着想を得た照明やテキスタイル作品のある店内と、越後平野を望むテラスで、ゆったりと過ごせます。地元企業のアートプロジェクトをきっかけに、弥彦山の麓に持続可能な施設群を提案し、その敷地は「59FU」と名付けられて現在カフェまでをオープンしています。アートプロジェクトの実験の場、地域振興の場として、様々なメディアに取り上げられています。", "img-003.jpg"], "/yahiko/": ["弥彦村アートプロジェクト | 大島アトリエ", "59FUのきっかけとなったプロジェクトです。弥彦村と三条市を拠点にもつ企業の依頼で参画しました。「アート思考」を取り入れて企業を活性化し、弥彦村全体をより魅力的にしていく目的で続けられています。", "img-005.jpg"], "/sendagi/": ["千駄木の住宅 | 大島アトリエ", "山登り好きのご家族のために、防火規制の厳しい都心でも、外壁の工夫をし、木材あふれる暮らしを実現しました。トップライトは家全体が淡い明るさで満たされるようにシミュレーションを重ね、キッチンなどは地元の職人たちと連携して細かなご要望にお応えしています。千駄木は道が細く、長い木材を搬入できないため、RC造に木造２階がのったような家となりました。住宅を道路とずれた向きに建てることで、変形地を有効利用し、窓からは不思議な景色がダイナミックに体感できます。", "img-002.jpg"], "/tsujido/": ["辻堂の減築 | 大島アトリエ", "住まいの理想はライフステージとともに変化していきます。住まい手にとって物の整理や減築は思い切った決断が必要ですが、その決断をしないこともまた自由です。その実情に寄り添い、前向きな生活像を思い描ける空間の提案をしました。", "img-008.jpg"]};
+var PAGE_META = {"/": ["大島アトリエ | 大島彩", "大島アトリエは、東京を拠点に活動する設計事務所です。住宅、集合住宅、店舗、オフィス、ホテルの設計のほか、作家とのコラボレーションも手がけています。", "favicon.png"], "/index/": ["index | 大島アトリエ", "大島アトリエの作品一覧。BATHHOUSE、59FU、千駄木の住宅、辻堂の減築、弥彦村アートプロジェクトなど。", "favicon.png"], "/info/": ["info | 大島アトリエ", "大島アトリエについて、お知らせ、ご依頼からの流れ、お問い合わせ。", "favicon.png"], "/about/": ["私たちについて | 大島アトリエ", "大島アトリエは、東京を拠点に活動する設計事務所です。住宅、集合住宅、店舗、オフィス、ホテルの設計のほか、作家とのコラボレーションも手がけています。", "favicon.png"], "/news/": ["お知らせ | 大島アトリエ", "大島アトリエのお知らせ。掲載、受賞、講義などの最新情報。", "favicon.png"], "/workflow/": ["ご依頼からの流れ | 大島アトリエ", "大島アトリエへご依頼いただく際の流れ。ご相談から設計、工事、引き渡しまで。", "favicon.png"], "/contact/": ["お問い合わせ | 大島アトリエ", "大島アトリエへのお問い合わせ。家づくり、リノベーション、店舗・施設のご相談、取材・協業のご相談はこちらから。", "favicon.png"], "/bathhouse/": ["BATHHOUSE | 大島アトリエ", "伊豆のLDK住宅を、リビングバスが置かれた色彩豊かな別荘にリノベーションしました。新たに海が望める場をつくり、また床・壁・天井・カーテン・家具といったものの配置をずらしたり、壁の色をわずかに変えたりして、空間を広く感じ、住宅のどこにいても庭や海、太陽など大きなスケールが感じ取れる別荘となっています。", "img-001.jpg"], "/59fu/": ["59FU | 大島アトリエ", "近隣の自然素材を使って、古民家をカフェに改修しました。テラスの床と手すりには防腐処理したアコヤ材という木材を用い、雪が落ちる可動式屋根も開発して、積雪地域の屋外でも長持ちするつくりとなっています。周囲の自然から着想を得た照明やテキスタイル作品のある店内と、越後平野を望むテラスで、ゆったりと過ごせます。地元企業のアートプロジェクトをきっかけに、弥彦山の麓に持続可能な施設群を提案し、その敷地は「59FU」と名付けられて現在カフェまでをオープンしています。アートプロジェクトの実験の場、地域振興の場として、様々なメディアに取り上げられています。", "img-003.jpg"], "/yahiko/": ["弥彦村アートプロジェクト | 大島アトリエ", "59FUのきっかけとなったプロジェクトです。弥彦村と三条市を拠点にもつ企業の依頼で参画しました。「アート思考」を取り入れて企業を活性化し、弥彦村全体をより魅力的にしていく目的で続けられています。", "img-005.jpg"], "/sendagi/": ["千駄木の住宅 | 大島アトリエ", "山登り好きのご家族のために、防火規制の厳しい都心でも、外壁の工夫をし、木材あふれる暮らしを実現しました。トップライトは家全体が淡い明るさで満たされるようにシミュレーションを重ね、キッチンなどは地元の職人たちと連携して細かなご要望にお応えしています。千駄木は道が細く、長い木材を搬入できないため、RC造に木造２階がのったような家となりました。住宅を道路とずれた向きに建てることで、変形地を有効利用し、窓からは不思議な景色がダイナミックに体感できます。", "img-002.jpg"], "/tsujido/": ["辻堂の減築 | 大島アトリエ", "住まいの理想はライフステージとともに変化していきます。住まい手にとって物の整理や減築は思い切った決断が必要ですが、その決断をしないこともまた自由です。その実情に寄り添い、前向きな生活像を思い描ける空間の提案をしました。", "img-008.jpg"]};
 var routeSuppressPush = false;
 var pendingPane = null;
 function currentInfoPane(){
@@ -3882,8 +3912,14 @@ function histGoTo(ni){
   show(histStack[histIdx].name);
 }
 function histGo(d){ histGoTo(histIdx + d); }
-/* ヘッダーの戻る / 進む矢印は削除したため、ボタンへの結線はしない。
-   histGo / histGoTo はブラウザの戻る / 進む (popstate) 対応で使う */
+/* ヘッダーの戻る / 進む矢印は削除したため、そちらへの結線はしない。
+   作品詳細のタイトル左の戻る矢印 (.ni-back) は、来た画面へ
+   戻ってその画面で見ていた位置 (窓 / 内側スクロールの
+   保存位置) まで復元する。histGo / histGoTo はブラウザの
+   戻る / 進む (popstate) 対応でも使う */
+document.querySelectorAll(".ni-back").forEach(function(b){
+  b.addEventListener("click", function(){ histGo(-1); });
+});
 function show(name, pathOverride){
   /* 拡大表示中もヘッダーは表示・操作できるため、ヘッダーから
      ページを切り替えたら拡大表示は閉じてから遷移する
