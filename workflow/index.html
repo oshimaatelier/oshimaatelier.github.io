@@ -101,16 +101,15 @@
        常に同じ値になる */
     --lang-pad:max(env(safe-area-inset-bottom, 0px), clamp(16px,2vw,36px));
     /* 作品詳細の下余白: .ni の下 padding は 0 とする。
-       右の画像はスクロール途中も縦線の上端 (開始ライン) から
-       下端 (画面下端から --lang-pad 上) の範囲で消える。
-       左のテキストは上端は開始ラインで切れるが、下端は
-       画面下端まで届き、言語表記 (jp, en) の背後を通る
+       左のテキストも右の画像も、スクロール途中は縦線の
+       上端 (開始ライン) から下端 (画面下端から --lang-pad 上)
+       の範囲で消え、縦線より下へは出ない
        (言語表記の上に横線は引かない)。最後までスクロール
        したときの末尾の位置は、テキスト末尾の行の下部も
        末尾の画像の下端も画面下端から110px上のラインに
-       揃えるため、左列の padding-bottom は110px、右列は
-       110pxから表示範囲の下端の画面下端からの距離
-       (--lang-pad) を差し引いた値にする
+       揃えるため、左右とも padding-bottom は110pxから
+       表示範囲の下端の画面下端からの距離 (--lang-pad) を
+       差し引いた値にする
        (.ni-left / .ni-grid の PC 指定参照)。スマホ版は
        テキストと画像が縦積みでこのライン合わせは無いため、
        末尾の余白は従来どおり --detail-end (--lang-pad) のまま */
@@ -1836,13 +1835,14 @@
      リストの右端 (両端揃えの右ライン含む) だけが1文字分
      内側へ移り、info と統一される */
   /* テキスト列の表示範囲は PC では上端を素材の開始ラインで
-     切るが、下端は画面下端まで届かせる。言語表記
-     (jp, en) の上に横線は引かず、スクロール途中のテキストは
-     jp, en の背後を通る。最後までスクロールしたときの
-     末尾の行の下部は画面下端から110px上のラインに来るよう、
-     padding-bottom は110pxにする。拡大表示 (.is-zoom) 中も
-     同じ要素・同じ規則のまま効く (スマホでは下の携帯
-     ブロックで padding-bottom を 0 にする) */
+     切り、下端も縦線の下端 (画面下端から --lang-pad 上) で
+     切る (下の PC ブロックで margin-bottom を付ける)。
+     言語表記 (jp, en) の上に横線は引かない。最後まで
+     スクロールしたときの末尾の行の下部は画面下端から
+     110px上のラインに来るよう、PC では padding-bottom を
+     110pxから --lang-pad を差し引いた値にする。拡大表示
+     (.is-zoom) 中も同じ要素・同じ規則のまま効く (スマホでは
+     下の携帯ブロックで padding-bottom を 0 にする) */
   .ni-left{ grid-column:1; grid-row:2; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:110px; padding-right:.8125rem; scrollbar-width:none; -ms-overflow-style:none; }
   .ni-left::-webkit-scrollbar{ display:none; width:0; height:0; }
   /* 作品名 (.ni-title) はスマホ専用の固定タイトル行
@@ -1876,8 +1876,12 @@
      その分を差し引いた値にする。押すと来た画面へ戻り、
      その画面で見ていた位置まで復元する (JS の histGo)。
      スマホ版はタイトルが左端にあり左に置く場所が無いため
-     出さない */
+     出さない。リンク共有などで詳細ページへ直接入った場合
+     (サイト内で戻る先が無い場合) も、JS が hidden を付けて
+     出さない。タイトルと本文はグリッドの列・行を明示して
+     置いているため、矢印を隠しても配置は一切ずれない */
   .ni > .ni-back{ display:none; }
+  .ni > .ni-back[hidden]{ display:none; }
   @media(min-width:761px){
     .ni > .ni-back{ display:flex; grid-column:1; grid-row:1;
       justify-self:end; align-self:center; position:relative;
@@ -1922,38 +1926,30 @@
      画像の順序と拡大表示の順序は元の並びのまま保つ)。
      列内の縦の間隔も index と同じ --grid-gap に統一する */
   .ni-grid{ grid-column:2 / 5; grid-row:2; display:flex; gap:var(--grid-gap); align-items:flex-start; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:var(--detail-end); scrollbar-width:none; -ms-overflow-style:none; }
-  /* 作品詳細の通常表示でも、拡大表示 (.ni-zoom) と同じ
-     画像エリア (第2〜4列) の左右の境界に縦線を表示する
-     (太さ・色は拡大表示の縦線と全く同じ .5px #111111。
-     画像エリアの上下の横線は引かない)。
+  /* 作品詳細の通常表示では、画像エリア (第2〜4列) の
+     左右の境界に縦線を表示しない。縦線は拡大表示
+     (.ni-zoom) のときだけ、その枠 (border-left / right、
+     .5px #111111) で表示する。画像エリアの上下の横線は
+     どちらでも引かない。
      テキスト列 (.ni-left) と写真グリッド (.ni-grid) の
      表示範囲の上端はどちらも素材の開始ライン
      (var(--start-line) = 縦線の上端) で止め、スクロール
      してもヘッダーや作品タイトルの背後へは通らない。
-     下端は右の画像は縦線の下端 (言語表記の下部のライン =
-     画面下端から --lang-pad 上) までとし、画像は縦線の
-     範囲で消える。左のテキストは画面下端まで届かせ、
-     言語表記 (jp, en) の上に横線は引かず、スクロール
-     途中のテキストは jp, en の背後を通る。
+     下端は左のテキストも右の画像も縦線の下端 (言語表記の
+     下部のライン = 画面下端から --lang-pad 上) までとし、
+     どちらも縦線の範囲で消える。言語表記 (jp, en) の上に
+     横線は引かない。
      最後までスクロールしたときの末尾の位置は
      テキスト末尾の行の下部も末尾の画像の下端も画面下端
-     から110px上のラインに揃えるため、左列の
-     padding-bottom は110px、右列は110pxから表示範囲の
-     下端の画面下端からの距離 (--lang-pad) を差し引いた
-     値にする。
-     縦線はグリッドの枠ではなく .ni の疑似要素で別に引く。
-     縦線の長さは拡大表示の縦線を基本とし、横位置・上端・
-     下端とも拡大表示と寸分違わず一致させる: 上端は素材の
-     開始ライン (var(--start-line) = 拡大表示の上端)、下端は
-     拡大表示の下端と同じ言語表記のライン
-     (画面下端から --lang-pad 上) で止める。
-     横位置は拡大表示の枠と同じくエリアの内側:
-     左線は第2列の左端、右線は第4列の右端から内側へ
-     .5px。画像の左右位置・幅は拡大表示の枠の内側と
-     変えないため、グリッドには枠の太さ分 (.5px) の左右
-     パディングを付け、線はその帯の中に引く。
-     拡大表示中は .ni-zoom 自体の枠が同じ位置に線を
-     引くため、疑似要素の縦線は出さない。
+     から110px上のラインに揃えるため、左右とも
+     padding-bottom は110pxから表示範囲の下端の画面下端
+     からの距離 (--lang-pad) を差し引いた値にする。
+     通常表示の縦線だった .ni の疑似要素は display:none で
+     出さない (拡大表示の縦線は .ni-zoom 自体の枠が引く)。
+     画像の左右位置・幅は通常表示と拡大表示で変えないため、
+     グリッドの左右パディング (.5px、拡大表示の枠の太さ分)
+     は通常表示でもそのまま残し、線が消えても画像が
+     ずれないようにする。
      あわせて左テキスト列の開始ラインを画像の開始ライン
      (画像の上端) に合わせる: テキスト列と画像エリアは
      同じ第2行の上端から始まるが、本文1行目は行間1.9の
@@ -1964,28 +1960,21 @@
      開始ラインのままなので、スクロールしたテキストは
      開始ラインで切れる。拡大表示中も同じテキスト列の
      ままなのでテキストの位置は切り替えで動かない。
-     狭い画面 (1列積み) では縦線もこの上げも行わない。
-     縦線は画面 (ビューポート) 基準の固定配置にし、
-     .ni の高さや位置に引きずられないようにする。
-     左の縦線の横位置は画面基準で
-     25vw + --edge-offset/2 + --grid-gap/4、右の縦線は
-     画面右端から --edge-offset の位置。
-     表示中の作品詳細ビューが display:none の間は
-     疑似要素も描かれないため、他ページには出ない */
+     狭い画面 (1列積み) ではこの上げは行わない */
   @media(min-width:761px){
     .ni{ position:relative; }
     .ni-title{ position:relative; z-index:3; }
-    .ni::before, .ni::after{ content:""; position:fixed; top:var(--start-line); bottom:var(--lang-pad);
-      width:.5px; background:#111111; pointer-events:none; z-index:2; }
-    .ni::before{ left:calc(25vw + clamp(14px,2.1vw,40px) / 2 + var(--grid-gap) / 4); }
-    .ni::after{ right:clamp(14px,2.1vw,40px); }
-    .view-detail.is-zoom .ni::before, .view-detail.is-zoom .ni::after{ display:none; }
-    /* 左テキストの下端には余白も横線も付けず、表示範囲を
-       画面下端まで届かせる (基本指定の padding-bottom:110px
-       で末尾の行は110pxラインに保たれる) */
-    /* 右の画像: 下端は縦線の下端まで。margin-bottom で
-       表示範囲の下端を縦線の下端に止め、padding-bottom で
-       末尾の画像を従来の110pxラインに保つ */
+    /* 通常表示では縦線を出さない。拡大表示 (.is-zoom) の
+       縦線は .ni-zoom の border-left / border-right が引く */
+    .ni::before, .ni::after{ display:none; }
+    /* 左テキスト・右の画像とも下端は縦線の下端まで。
+       margin-bottom で表示範囲の下端を縦線の下端
+       (画面下端から --lang-pad 上) に止め、テキストも
+       画像も縦線の範囲内で切れるようにする。
+       padding-bottom で末尾の行・末尾の画像を従来の
+       110pxラインに保つ */
+    .ni-left{ margin-bottom:var(--lang-pad);
+      padding-bottom:calc(110px - var(--lang-pad)); }
     .ni-grid{ margin-bottom:var(--lang-pad);
       padding-left:.5px; padding-right:.5px;
       padding-bottom:calc(110px - var(--lang-pad)); }
@@ -2024,8 +2013,8 @@
      下にあり、全画面中も位置を変えない。左テキスト列は
      第3行の分も占有するが (下の .view-detail.is-zoom
      .ni-left 参照)、表示範囲の下端は通常表示と同じく
-     画面下端まで届くため、テキストの見切れる位置は
-     通常表示と変わらない。
+     縦線の下端 (画面下端から --lang-pad 上) で切れるため、
+     テキストの見切れる位置は通常表示と変わらない。
      切り替えは JS が .view-detail へ .is-zoom を付け外しして
      行い、.is-zoom の間は写真グリッドを隠す。ヘッダー右上の
      「close」/ Esc で閉じると詳細グリッドに戻る (縦線で囲まれた
@@ -2076,9 +2065,9 @@
        表示範囲にする: 第3行 (コントロール行) は右側
        (第2〜4列) だけの行なので、第1列のテキストは
        第2行から第3行の終わりまでを占有させる
-       (grid-row:2 / 4)。下端は通常表示と同じく画面下端
-       まで届くため、見切れる位置が通常表示と変わらず、
-       テキストは左下の言語選択 (jp, en) の背後を通る。
+       (grid-row:2 / 4)。下端は通常表示と同じく
+       margin-bottom:var(--lang-pad) で縦線の下端に止まる
+       ため、見切れる位置が通常表示と変わらない。
        コントロール行とテキスト列は列が違うため重ならない */
     .view-detail.is-zoom .ni-left{ grid-row:2 / 4; }
     /* ===== 拡大表示の画像の表示範囲の下端 = 言語表記の下部のライン =====
@@ -2089,8 +2078,9 @@
        画面下端に一致するため、領域の下端は画面下端から
        --lang-pad だけ上 = 言語表記 (jp, en) の文字の行ボックスの
        下端 (画面下端から --lang-pad 上) と寸分違わず一致する。
-       左テキスト列 (.ni-left) は第2〜3行を占有し下端は
-       画面下端まで届くが、言語表記の位置は変えない */
+       左テキスト列 (.ni-left) も第2〜3行を占有し、下端は
+       同じ margin-bottom でこのラインに止まる。言語表記の
+       位置は変えない */
     .view-detail.is-zoom .ni-zoom{ grid-row:2 / 4; margin-bottom:var(--lang-pad); }
     /* クレジットの行 (.ni-zoombar) は表示範囲には重ねない:
        領域の下端 (画面下端から --lang-pad 上) より下の余白
@@ -3867,8 +3857,16 @@ function syncPageTitle(name){
    ハッシュ変更で来た遷移 (ブラウザの戻る / 進む等) は、
    スタック内に同じページがあれば積み直さずそのエントリへ
    移動する (末尾の hashchange ハンドラ)。 */
+/* 最初のエントリは、実際に開いたページにする (末尾の初期化で
+   パスから決める)。リンク共有で詳細ページへ直接入った場合に、
+   見ていないトップ (projects) を戻り先として積まないためで、
+   この場合は histIdx が 0 のままになり、詳細の戻る矢印
+   (.ni-back) は表示されない */
 var histStack = [{ name:"projects", scroll:null }];
 var histIdx = 0;
+/* 初期表示の show() は遷移ではなく最初のページの表示なので、
+   エントリを積み直さない (show() 側で一度だけ使う) */
+var histInitialPending = false;
 var histRestoreOn = false;
 var histRestore = null;
 var histUrlGuard = false;
@@ -3925,6 +3923,13 @@ function updateHistButtons(){
   var f = document.getElementById("histFwd");
   if(b) b.disabled = histIdx <= 0;
   if(f) f.disabled = histIdx >= histStack.length - 1;
+  /* 作品詳細の戻る矢印は、サイト内で戻る先があるときだけ出す。
+     リンク共有で詳細へ直接入った直後や、ブラウザの戻るで
+     その最初の詳細へ戻ってきたときは histIdx が 0 なので隠す。
+     サイト内を移動してから詳細へ来たときは従来どおり出す */
+  document.querySelectorAll(".ni-back").forEach(function(back){
+    back.hidden = histIdx <= 0;
+  });
 }
 
 /* ===== パスURL対応 (/bathhouse/ 等) ===== */
@@ -4029,12 +4034,20 @@ function show(name, pathOverride){
     histRestoreOn = false;
     histRestore = null;
   } else if(curName && (curName !== name || pathOverride)){
-    /* 通常の遷移: 離れるページの位置を保存し、新しいエントリを積む
-       (進む側のエントリはここで切り捨てる) */
-    if(histStack[histIdx]) histStack[histIdx].scroll = captureScroll(curName);
-    histStack = histStack.slice(0, histIdx + 1);
-    histStack.push({ name:name, pane:(name==="info" ? (pendingPane || currentInfoPane()) : null), scroll:null });
-    histIdx = histStack.length - 1;
+    if(histInitialPending && histStack[histIdx] && histStack[histIdx].name === name){
+      /* リンク共有などによる直接表示: 表示中のトップは実際に
+         見たページではないため、その位置も保存せず、最初の
+         エントリ (このページ) のままにする */
+      histInitialPending = false;
+    } else {
+      /* 通常の遷移: 離れるページの位置を保存し、新しいエントリを積む
+         (進む側のエントリはここで切り捨てる) */
+      histInitialPending = false;
+      if(histStack[histIdx]) histStack[histIdx].scroll = captureScroll(curName);
+      histStack = histStack.slice(0, histIdx + 1);
+      histStack.push({ name:name, pane:(name==="info" ? (pendingPane || currentInfoPane()) : null), scroll:null });
+      histIdx = histStack.length - 1;
+    }
   }
   views.forEach(function(v){
     var el = document.getElementById("view-"+v);
@@ -5063,6 +5076,7 @@ function applyRoute(route, path){
 var initRoute = routeFromLocation();
 histStack = [{ name:initRoute.route.name, pane:initRoute.route.pane || null, scroll:null }];
 histIdx = 0;
+histInitialPending = initRoute.route.name !== "projects" || !!initRoute.route.pane;
 if(initRoute.route.name !== "projects" || initRoute.route.pane){
   applyRoute(initRoute.route, initRoute.path);
 } else {
