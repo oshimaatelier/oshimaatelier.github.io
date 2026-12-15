@@ -1,0 +1,7 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8" /><title>大島アトリエ</title>
+<script>
+var map = {"/辻堂の減築":"/tsujido/","/千駄木の住宅":"/sendagi/","/弥彦村アートプロジェクト":"/yahiko/"};
+var p = location.pathname.replace(/\/$/,"");
+try{ p = decodeURI(p); }catch(e){}
+location.replace(map[p] || "/");
+</script></head><body><a href="/">大島アトリエ</a></body></html>
