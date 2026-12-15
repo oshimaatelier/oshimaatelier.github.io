@@ -100,26 +100,17 @@
        消える。言語表記本体もこの変数で置くため、両者は
        常に同じ値になる */
     --lang-pad:max(env(safe-area-inset-bottom, 0px), clamp(16px,2vw,36px));
-    /* 左テキスト列 (.ni-left) の表示範囲の下端 = 言語表記
-       (jp, en) の上に引く横線の位置 (画面下端からの距離、
-       単一の定義): 言語表記の行ボックスの下端
-       (画面下端から --lang-pad 上) に行高
-       (clamp(21px,1.6vw,27px) × 1.3) を足した行ボックスの
-       上端から、さらに列間 (--grid-gap) だけ上に置く。
-       テキストはこの横線までで切れ、言語表記の上を通らない。
-       横線自体は .ni-left::after でこの位置のすぐ下に引く */
-    --detail-text-bottom:calc(var(--lang-pad) + clamp(21px,1.6vw,27px) * 1.3 + var(--grid-gap));
     /* 作品詳細の下余白: .ni の下 padding は 0 とする。
-       スクロール途中も素材は縦線の範囲からはみ出さない:
-       右の画像は縦線の上端 (開始ライン) から下端
-       (画面下端から --lang-pad 上) の範囲で消え、左の
-       テキストは上端は開始ライン、下端は言語表記の上の
-       横線 (画面下端から --detail-text-bottom 上) までで
-       消える。最後までスクロールしたときの末尾の位置は
-       従来どおり、テキスト末尾の行の下部も末尾の画像の
-       下端も画面下端から110px上のラインに揃えるため、
-       各列の padding-bottom は110pxから表示範囲の下端の
-       画面下端からの距離を差し引いた値にする
+       右の画像はスクロール途中も縦線の上端 (開始ライン) から
+       下端 (画面下端から --lang-pad 上) の範囲で消える。
+       左のテキストは上端は開始ラインで切れるが、下端は
+       画面下端まで届き、言語表記 (jp, en) の背後を通る
+       (言語表記の上に横線は引かない)。最後までスクロール
+       したときの末尾の位置は、テキスト末尾の行の下部も
+       末尾の画像の下端も画面下端から110px上のラインに
+       揃えるため、左列の padding-bottom は110px、右列は
+       110pxから表示範囲の下端の画面下端からの距離
+       (--lang-pad) を差し引いた値にする
        (.ni-left / .ni-grid の PC 指定参照)。スマホ版は
        テキストと画像が縦積みでこのライン合わせは無いため、
        末尾の余白は従来どおり --detail-end (--lang-pad) のまま */
@@ -709,7 +700,7 @@
      割り戻して、map / instagram と同じピッチを保ち、
      margin-left:-.12em で字面の左端を英語の左端に揃える。
      英語表示 (data-lang="en") では同じボタンが英語文
-     (From Inquiry to Completion / Contact) になるため、
+     (workflow / contact) になるため、
      日本語表示のときだけ適用する */
   html:not([data-lang="en"]) .info-nav-btn[data-info-target="about"],
   html:not([data-lang="en"]) .info-nav-btn[data-info-target="notice"],
@@ -1564,8 +1555,9 @@
      画像がその作品の図面に切り替わり、ページのない作品は
      画像の位置に「soon...」の文字が出る。外部リンク
      (AS公式サイト) の作品は、通常時は画像の中央にリンク先の
-     ロゴ「AS」を重ねて表示し、ホバーでその位置に黒いボタン
-     「ASの公式サイトを開く ↗」が出る (携帯版はタップで
+     ロゴ「AS」を重ねて表示し、ホバーで soon... と同じ
+     白地に文字の構成で「ASの公式サイトを開く ↗」が出る
+     (携帯版はタップで
      ボタンが出て、もう一度タップで確認画面を開く)。
      news: 画像ボックスも index と全く同じ大きさ・位置にし、
      画像はトリミングせず全体表示 (object-fit:contain)。
@@ -1686,19 +1678,22 @@
      (以前ホバーで白地に出ていたロゴと同じ書体・大きさ・色。
      4点とも画像の中央は明るい面のため黒文字で読める)。
      ホバー (PC) / タップ (携帯版、.is-as-open) では「AS」が
-     消えて、同じ中央の位置に確認画面の黒いボタン
-     「ASの公式サイトを開く ↗」と同じ見た目のボタンが出る。
-     写真自体は消さず、ボタンを写真の上に重ねる。
-     ボタンは見た目だけの要素で、押す動作はカード全体
-     (確認画面を開く) が担うため、リンクの中に
-     押せる要素は入れない */
+     消えて、soon... と同じく写真も消え、白地全体に文字だけが
+     残る構成で「ASの公式サイトを開く ↗」が出る: 黒い帯にも
+     ボタンとしての背景にもせず、背景は付けないまま
+     画像の位置 (inset:0) の中央に黒文字だけを置く
+     (白地はページの地色そのもの)。文字の大きさは1行に収まる
+     従来のボタン文字のまま。ボタンは見た目だけの要素で、
+     押す動作はカード全体 (確認画面を開く) が担うため、
+     リンクの中に押せる要素は入れない */
   .ix-as-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:clamp(30px,2.6vw,42px);
     line-height:1; letter-spacing:.01em; color:#111111;
     pointer-events:none; transition:opacity .3s ease; }
-  .ix-as-btn{ position:absolute; left:12px; right:12px; top:50%; transform:translateY(-50%);
-    display:block; text-align:center; background:#111111; color:#ffffff; border:.5px solid #111111;
-    font-size:.9375rem; line-height:1.4; letter-spacing:.01em; padding:15px 18px;
+  .ix-as-btn{ position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    background:none; color:#111111;
+    font-size:.9375rem; line-height:1.4; letter-spacing:.01em; padding:0 12px;
     opacity:0; pointer-events:none; transition:opacity .3s ease; }
   @media (hover:hover) and (pointer:fine){
     .ix-card:hover .ix-main, .ix-card:focus-visible .ix-main{ opacity:0; }
@@ -1707,9 +1702,10 @@
        差し替え画像を持たないため、ホバーで写真を消さず、
        キャプションがグレーになるだけにする (.ix-card:hover .ix-line) */
     .ix-card.ix-zoomonly:hover .ix-main, .ix-card.ix-zoomonly:focus-visible .ix-main{ opacity:1; }
-    /* AS作品はホバーでも写真を消さず、「AS」の文字を
-       「ASの公式サイトを開く」ボタンに替える */
-    .ix-card--as:hover .ix-main, .ix-card--as:focus-visible .ix-main{ opacity:1; }
+    /* AS作品は soon... と同じくホバーで写真と「AS」の文字が
+       消え、白地全体に「ASの公式サイトを開く ↗」の
+       文字だけが残る (写真を消すのは上の .ix-card:hover
+       .ix-main の共通指定のまま) */
     .ix-card--as:hover .ix-as-mark, .ix-card--as:focus-visible .ix-as-mark{ opacity:0; }
     .ix-card--as:hover .ix-as-btn, .ix-card--as:focus-visible .ix-as-btn{ opacity:1; }
   }
@@ -1839,17 +1835,14 @@
      box-sizing:border-box のため左端は変わらず、本文・情報
      リストの右端 (両端揃えの右ライン含む) だけが1文字分
      内側へ移り、info と統一される */
-  /* テキスト列の表示範囲は PC では縦線の範囲に収める
-     (下の PC 指定参照): 上端は素材の開始ライン、下端は
-     言語表記 (jp, en) の上の横線までで、スクロール途中も
-     テキストはその範囲からはみ出さず、jp, en の上を
-     通らない。最後までスクロールしたときの末尾の行の
-     下部は従来どおり画面下端から110px上のラインに来る
-     よう、PC では padding-bottom を110pxから横線の位置
-     (--detail-text-bottom) を差し引いた値にする。
-     拡大表示 (.is-zoom) 中も同じ要素・同じ規則のまま効く。
-     ここの padding-bottom:110px は PC 指定で上書きされる
-     前の基準値 (スマホでは下の携帯ブロックで 0 にする) */
+  /* テキスト列の表示範囲は PC では上端を素材の開始ラインで
+     切るが、下端は画面下端まで届かせる。言語表記
+     (jp, en) の上に横線は引かず、スクロール途中のテキストは
+     jp, en の背後を通る。最後までスクロールしたときの
+     末尾の行の下部は画面下端から110px上のラインに来るよう、
+     padding-bottom は110pxにする。拡大表示 (.is-zoom) 中も
+     同じ要素・同じ規則のまま効く (スマホでは下の携帯
+     ブロックで padding-bottom を 0 にする) */
   .ni-left{ grid-column:1; grid-row:2; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:110px; padding-right:.8125rem; scrollbar-width:none; -ms-overflow-style:none; }
   .ni-left::-webkit-scrollbar{ display:none; width:0; height:0; }
   /* 作品名 (.ni-title) はスマホ専用の固定タイトル行
@@ -1871,8 +1864,11 @@
      (.ni-title: 第2列・第1行) のすぐ左 (第1列・第1行、
      左テキスト列の上) に置く。矢印の形・大きさ・ホバー時の
      グレーは拡大表示の矢印 (.lb-btn / .lb-arrow) と全く
-     同じものを使い、縦位置はタイトル文字の行の中央に
-     合わせる。横位置は矢印の軸の右端 (SVG の x=69、
+     同じものを使い、縦位置はタイトル文字そのものの真ん中の
+     高さ (H の横棒あたり) に合わせる (.lb-btn の translateY
+     参照。その em 計算がタイトル文字と同寸になるよう、
+     ボタンの font-size もタイトルと同じ clamp にする)。
+     横位置は矢印の軸の右端 (SVG の x=69、
      表示幅の 69/72 の位置) を、その下のテキストの右ライン
      (第1列の右端から本文右余白 .8125rem 内側) に寸分
      違わず揃える: ボタンの右端は軸の右端より表示幅の
@@ -1885,6 +1881,7 @@
   @media(min-width:761px){
     .ni > .ni-back{ display:flex; grid-column:1; grid-row:1;
       justify-self:end; align-self:center; position:relative;
+      font-size:clamp(21px,1.6vw,27px);
       /* 固定ヘッダー (.sixa-head, z-index:120) の帯が
          タイトル行の上に重なるため、矢印はその上に出して
          押せるようにする (拡大表示の矢印の組と同じ扱い) */
@@ -1929,26 +1926,21 @@
      画像エリア (第2〜4列) の左右の境界に縦線を表示する
      (太さ・色は拡大表示の縦線と全く同じ .5px #111111。
      画像エリアの上下の横線は引かない)。
-     スクロールする素材は縦線の範囲からはみ出させない:
      テキスト列 (.ni-left) と写真グリッド (.ni-grid) の
      表示範囲の上端はどちらも素材の開始ライン
      (var(--start-line) = 縦線の上端) で止め、スクロール
      してもヘッダーや作品タイトルの背後へは通らない。
      下端は右の画像は縦線の下端 (言語表記の下部のライン =
      画面下端から --lang-pad 上) までとし、画像は縦線の
-     範囲で消える。左のテキストは言語表記 (jp, en) の上に
-     横線を引き、その横線 (画面下端から
-     --detail-text-bottom 上) までで消えるため、テキストが
-     jp, en の上を通ることはない。横線の太さ・色は縦線や
-     テキスト内の区切り線と同じ .5px #111111 で、左端・
-     右端はテキスト内の区切り線 (.ni-data / .ni-desc--long)
-     と揃える (左端は画面端から --edge-offset、幅は
-     1列分から本文右余白 .8125rem を引いた値)。
-     最後までスクロールしたときの末尾の位置は従来どおり
+     範囲で消える。左のテキストは画面下端まで届かせ、
+     言語表記 (jp, en) の上に横線は引かず、スクロール
+     途中のテキストは jp, en の背後を通る。
+     最後までスクロールしたときの末尾の位置は
      テキスト末尾の行の下部も末尾の画像の下端も画面下端
-     から110px上のラインに揃えるため、各列の
-     padding-bottom は110pxから表示範囲の下端の画面下端
-     からの距離を差し引いた値にする。
+     から110px上のラインに揃えるため、左列の
+     padding-bottom は110px、右列は110pxから表示範囲の
+     下端の画面下端からの距離 (--lang-pad) を差し引いた
+     値にする。
      縦線はグリッドの枠ではなく .ni の疑似要素で別に引く。
      縦線の長さは拡大表示の縦線を基本とし、横位置・上端・
      下端とも拡大表示と寸分違わず一致させる: 上端は素材の
@@ -1961,8 +1953,7 @@
      変えないため、グリッドには枠の太さ分 (.5px) の左右
      パディングを付け、線はその帯の中に引く。
      拡大表示中は .ni-zoom 自体の枠が同じ位置に線を
-     引くため、疑似要素の縦線は出さない (左の横線は
-     拡大表示中もそのまま出す)。
+     引くため、疑似要素の縦線は出さない。
      あわせて左テキスト列の開始ラインを画像の開始ライン
      (画像の上端) に合わせる: テキスト列と画像エリアは
      同じ第2行の上端から始まるが、本文1行目は行間1.9の
@@ -1973,8 +1964,8 @@
      開始ラインのままなので、スクロールしたテキストは
      開始ラインで切れる。拡大表示中も同じテキスト列の
      ままなのでテキストの位置は切り替えで動かない。
-     狭い画面 (1列積み) では縦線も横線もこの上げも行わない。
-     縦線と横線は画面 (ビューポート) 基準の固定配置にし、
+     狭い画面 (1列積み) では縦線もこの上げも行わない。
+     縦線は画面 (ビューポート) 基準の固定配置にし、
      .ni の高さや位置に引きずられないようにする。
      左の縦線の横位置は画面基準で
      25vw + --edge-offset/2 + --grid-gap/4、右の縦線は
@@ -1989,17 +1980,9 @@
     .ni::before{ left:calc(25vw + clamp(14px,2.1vw,40px) / 2 + var(--grid-gap) / 4); }
     .ni::after{ right:clamp(14px,2.1vw,40px); }
     .view-detail.is-zoom .ni::before, .view-detail.is-zoom .ni::after{ display:none; }
-    /* 左テキスト: 下端は言語表記の上の横線まで。
-       margin-bottom で表示範囲の下端を横線の位置に止め、
-       padding-bottom で末尾の行を従来の110pxラインに保つ */
-    .ni-left{ margin-bottom:var(--detail-text-bottom);
-      padding-bottom:calc(110px - var(--detail-text-bottom)); }
-    /* 言語表記の上の横線: テキストの表示範囲の下端の
-       すぐ下に、テキスト内の区切り線と同じ左端・右端で引く */
-    .ni-left::after{ content:""; position:fixed; left:var(--edge-offset);
-      bottom:calc(var(--detail-text-bottom) - .5px);
-      width:calc((100vw - 2 * var(--edge-offset) - 3 * var(--grid-gap)) / 4 - .8125rem);
-      height:.5px; background:#111111; pointer-events:none; z-index:2; }
+    /* 左テキストの下端には余白も横線も付けず、表示範囲を
+       画面下端まで届かせる (基本指定の padding-bottom:110px
+       で末尾の行は110pxラインに保たれる) */
     /* 右の画像: 下端は縦線の下端まで。margin-bottom で
        表示範囲の下端を縦線の下端に止め、padding-bottom で
        末尾の画像を従来の110pxラインに保つ */
@@ -2041,8 +2024,8 @@
      下にあり、全画面中も位置を変えない。左テキスト列は
      第3行の分も占有するが (下の .view-detail.is-zoom
      .ni-left 参照)、表示範囲の下端は通常表示と同じく
-     言語表記の上の横線で止まるため、テキストの見切れる
-     位置は通常表示と変わらない。
+     画面下端まで届くため、テキストの見切れる位置は
+     通常表示と変わらない。
      切り替えは JS が .view-detail へ .is-zoom を付け外しして
      行い、.is-zoom の間は写真グリッドを隠す。ヘッダー右上の
      「close」/ Esc で閉じると詳細グリッドに戻る (縦線で囲まれた
@@ -2093,10 +2076,9 @@
        表示範囲にする: 第3行 (コントロール行) は右側
        (第2〜4列) だけの行なので、第1列のテキストは
        第2行から第3行の終わりまでを占有させる
-       (grid-row:2 / 4)。下端は通常表示の margin-bottom
-       (--detail-text-bottom) のまま言語表記の上の横線で
-       止まるため、見切れる位置が通常表示と変わらず、
-       テキストは左下の言語選択 (jp, en) の上を通らない。
+       (grid-row:2 / 4)。下端は通常表示と同じく画面下端
+       まで届くため、見切れる位置が通常表示と変わらず、
+       テキストは左下の言語選択 (jp, en) の背後を通る。
        コントロール行とテキスト列は列が違うため重ならない */
     .view-detail.is-zoom .ni-left{ grid-row:2 / 4; }
     /* ===== 拡大表示の画像の表示範囲の下端 = 言語表記の下部のライン =====
@@ -2107,9 +2089,8 @@
        画面下端に一致するため、領域の下端は画面下端から
        --lang-pad だけ上 = 言語表記 (jp, en) の文字の行ボックスの
        下端 (画面下端から --lang-pad 上) と寸分違わず一致する。
-       左テキスト列 (.ni-left) は第2〜3行を占有するが
-       下端は言語表記の上の横線で止まり、言語表記の
-       位置も変えない */
+       左テキスト列 (.ni-left) は第2〜3行を占有し下端は
+       画面下端まで届くが、言語表記の位置は変えない */
     .view-detail.is-zoom .ni-zoom{ grid-row:2 / 4; margin-bottom:var(--lang-pad); }
     /* クレジットの行 (.ni-zoombar) は表示範囲には重ねない:
        領域の下端 (画面下端から --lang-pad 上) より下の余白
@@ -2280,11 +2261,25 @@
      ボタンの左右 padding なし)。上下の数字の間隔は、棒が
      あったときの数字の位置のまま保つ: 従来の隙間 2px×2 と
      棒の高さ (矢印の線の太さ = 1.4 * 表示幅 / 72) の合計 */
+  /* 矢印の横線 (軸) は行ボックスの中央ではなく、文字そのものの
+     真ん中の高さ (大文字 H の横棒あたり = キャップハイトの中心)
+     に合わせる。行ボックス (font-size × 1.3) の中央は、文字の
+     上下の空きの分だけキャップハイト中心より下にあるため、
+     矢印ボタンと分数の組をその差の分だけ上へずらす。
+     差は Gelasio の実測値から: ベースラインは行ボックス上端から
+     .943em、キャップハイト .693em の中心は .943 − .693/2 =
+     .597em で、行ボックス中心 .65em との差は .0535em。
+     ボタンの font-size はヘッダー / タイトル文字と同寸
+     (.ni-back は下で明示) なので em でそのまま効く。
+     分数は font-size が .6em のため、同じ実寸になるよう
+     .0535 / .6 = .0892em 上げる。これで軸は上下の数字の
+     ちょうど間を通ったまま、H の真ん中の高さに来る */
   .lb-frac{ display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:calc(4px + 1.4 * clamp(46px,4vw,56px) / 72); line-height:1; color:#111111; font-size:.6em; }
+    gap:calc(4px + 1.4 * clamp(46px,4vw,56px) / 72); line-height:1; color:#111111; font-size:.6em;
+    transform:translateY(-.0892em); }
   .lb-btn{ background:none; border:0; cursor:pointer;
     font:inherit; color:#111111; line-height:1; padding:0;
-    display:flex; align-items:center; }
+    display:flex; align-items:center; transform:translateY(-.0535em); }
   .lb-btn:hover{ color:#a3a3a3; }
   /* 矢印はユーザーの手描きスケッチに倣うエレガントな線画:
      長い水平線 (軸) の先に、内側へ湾曲した (凹んだ) 曲線の
@@ -2525,9 +2520,10 @@
        2列のカード幅に1行で収まる大きさにする
        (英語は文字数が多いため少し小さくする) */
     .ix-as-mark{ font-size:clamp(20px,5.6vw,30px); }
-    .ix-as-btn{ left:8px; right:8px; padding:12px 6px;
+    .ix-as-btn{ padding:0 6px;
       font-size:clamp(11px,3.2vw,12.5px); }
     html[data-lang="en"] .ix-as-btn{ font-size:clamp(9.5px,2.7vw,10.5px); }
+    .ix-card--as.is-as-open .ix-main{ opacity:0; }
     .ix-card--as.is-as-open .ix-as-mark{ opacity:0; }
     .ix-card--as.is-as-open .ix-as-btn{ opacity:1; }
     a.ix-card--as.is-as-open .ix-line{ color:#a3a3a3; }
@@ -3033,9 +3029,9 @@
       <div class="info-layout">
         <nav class="info-nav" aria-label="info">
           <button type="button" class="info-nav-btn is-active" data-info-target="about" data-ja="私たちについて" data-en="about">私たちについて</button>
-          <button type="button" class="info-nav-btn" data-info-target="notice" data-ja="お知らせ" data-en="announcements">お知らせ</button>
-          <button type="button" class="info-nav-btn" data-info-target="flow" data-ja="ご依頼からの流れ" data-en="From Inquiry to Completion">ご依頼からの流れ</button>
-          <button type="button" class="info-nav-btn" data-info-target="contact" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</button>
+          <button type="button" class="info-nav-btn" data-info-target="notice" data-ja="お知らせ" data-en="news">お知らせ</button>
+          <button type="button" class="info-nav-btn" data-info-target="flow" data-ja="ご依頼からの流れ" data-en="workflow">ご依頼からの流れ</button>
+          <button type="button" class="info-nav-btn" data-info-target="contact" data-ja="お問い合わせ" data-en="contact">お問い合わせ</button>
         </nav>
         <div class="info-panes">
           <section class="info-pane is-active" data-info-pane="about">
@@ -3467,9 +3463,9 @@
         <button type="button" class="ix-card" data-cat="residence" data-open="sendagi"><span class="ix-media"><img class="ix-main" src="./img-002.jpg" alt="千駄木の住宅" /><span class="ix-alt" aria-hidden="true"><img src="./img-124.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">千駄木の住宅</span><span class="kg-en">House in Sendagi</span></span><span class="ix-line">residence, 2019</span></span></button>
         <button type="button" class="ix-card" data-cat="residence renovation" data-open="tsujido"><span class="ix-media"><img class="ix-main" src="./img-008.jpg" alt="辻堂の減築" /><span class="ix-alt" aria-hidden="true"><img src="./img-125.png" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">辻堂の減築</span><span class="kg-en">House Reduction in Tsujido</span></span><span class="ix-line">residence, renovation, 2020-22</span></span></button>
         <button type="button" class="ix-card" data-cat="art-project" data-open="yahiko"><span class="ix-media"><img class="ix-main" src="./img-005.jpg" alt="弥彦村アートプロジェクト" /><span class="ix-alt" aria-hidden="true"><img src="./img-024.jpg" alt="" /></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">弥彦村アートプロジェクト</span><span class="kg-en">Yahiko Village Art Project</span></span><span class="ix-line">art project, 2021-</span></span></button>
-        <button type="button" class="ix-card" data-cat="hotel"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-alt ix-alt-text" aria-hidden="true"><span class="kg-jp">設計中</span><span class="kg-en">soon</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
-        <button type="button" class="ix-card" data-cat="photo-studio"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-alt ix-alt-text" aria-hidden="true"><span class="kg-jp">設計中</span><span class="kg-en">soon</span></span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
-        <button type="button" class="ix-card" data-cat="exterior"><span class="ix-media"><img class="ix-main" src="./img-105.jpg" alt="2つの家の門扉" /><span class="ix-alt ix-alt-text" aria-hidden="true"><span class="kg-jp">設計中</span><span class="kg-en">soon</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
+        <button type="button" class="ix-card" data-cat="hotel"><span class="ix-media"><img class="ix-main" src="./img-103.jpg" alt="柴又のホテル" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
+        <button type="button" class="ix-card" data-cat="photo-studio"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
+        <button type="button" class="ix-card" data-cat="exterior"><span class="ix-media"><img class="ix-main" src="./img-105.jpg" alt="2つの家の門扉" /><span class="ix-alt ix-alt-text" aria-hidden="true">soon...</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
         <a class="ix-card ix-card--as" data-cat="cultural-center" href="https://as-associates.jp/project/jut-complex" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-126.jpg" alt="濱江段多目的センター" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター</span><span class="kg-en">Hamajiang Multi-purpose Center</span></span><span class="ix-line">cultural center, 2017</span></span></a>
         <a class="ix-card ix-card--as" data-cat="shop" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-127.jpg" alt="米洲日本橋店" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店</span><span class="kg-en">Beishu Nihonbashi</span></span><span class="ix-line">shop, 2014</span></span></a>
         <a class="ix-card ix-card--as" data-cat="photo-studio" href="https://as-associates.jp/project/n-photo-studio" target="_blank" rel="noopener"><span class="ix-media"><img class="ix-main" src="./img-128.jpg" alt="N studio" /><span class="ix-as-mark" aria-hidden="true">AS</span><span class="ix-as-btn" aria-hidden="true"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span> ↗</span></span></span><span class="ix-lines"><span class="ix-line">N studio</span><span class="ix-line">photo studio, 2013</span></span></a>
