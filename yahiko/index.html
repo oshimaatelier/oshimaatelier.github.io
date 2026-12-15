@@ -74,8 +74,7 @@
        .1625rem) を差し引いた値を使い、行ボックスではなく
        文字の見た目で空きが一致するようにする */
     --info-block-gap:2rem;
-    /* 共通ヘッダー (.sixa-head) の高さ = 上余白 + 文字の行高。
-       拡大表示 (.lb) はこの高さ分だけ下から開き、ヘッダーを覆わない */
+    /* 共通ヘッダー (.sixa-head) の高さ = 上余白 + 文字の行高 */
     --head-h:calc(clamp(16px,2vw,36px) + clamp(21px,1.6vw,27px) * 1.3);
     /* 全画面表示の下の行 (.ni-zoombar) はクレジット専用の細い行:
        高さは固定せず、クレジットの文字 (11px) の分だけにする。
@@ -2081,7 +2080,7 @@
   @media(min-width:761px){
     /* 全画面中だけ第3行 (コントロール行) を足す。通常表示では
        行を足さず、テキスト・画像の開始位置と高さは変えない */
-    .view-detail.is-zoom .ni{ grid-template-rows:calc(clamp(21px,1.6vw,27px) * 1.3) minmax(0,1fr) auto; }
+    .view-detail.is-zoom .ni, .ni.lb-ni{ grid-template-rows:calc(clamp(21px,1.6vw,27px) * 1.3) minmax(0,1fr) auto; }
     /* 左テキスト列 (.ni-left) は全画面中も通常表示と同じ
        表示範囲にする: 第3行 (コントロール行) は右側
        (第2〜4列) だけの行なので、第1列のテキストは
@@ -2090,7 +2089,7 @@
        margin-bottom:var(--lang-pad) で縦線の下端に止まる
        ため、見切れる位置が通常表示と変わらない。
        コントロール行とテキスト列は列が違うため重ならない */
-    .view-detail.is-zoom .ni-left{ grid-row:2 / 4; }
+    .view-detail.is-zoom .ni-left, .lb-ni .ni-left{ grid-row:2 / 4; }
     /* ===== 拡大表示の画像の表示範囲の下端 = 言語表記の下部のライン =====
        3列分領域 (.ni-zoom) は第2行だけではコントロール行
        (第3行) の分だけ画面下端より手前で終わるため、第2〜3行を
@@ -2102,7 +2101,7 @@
        左テキスト列 (.ni-left) も第2〜3行を占有し、下端は
        同じ margin-bottom でこのラインに止まる。言語表記の
        位置は変えない */
-    .view-detail.is-zoom .ni-zoom{ grid-row:2 / 4; margin-bottom:var(--lang-pad); }
+    .view-detail.is-zoom .ni-zoom, .lb-ni .ni-zoom{ grid-row:2 / 4; margin-bottom:var(--lang-pad); }
     /* クレジットの行 (.ni-zoombar) は表示範囲には重ねない:
        領域の下端 (画面下端から --lang-pad 上) より下の余白
        (--lang-pad の帯) の中に収める。横位置は写真の中央
@@ -2113,7 +2112,7 @@
        写真に重ならないよう、帯の高さから文字の分 (11px) を
        引いた値を上限にする。
        背景は透明、文字色は白地で読めるサイトの文字色 */
-    .view-detail.is-zoom .ni-zoombar{ align-self:end; justify-content:center; margin-bottom:min(calc((var(--lang-pad) - 11px) / 2 + 8px), calc(var(--lang-pad) - 11px)); height:auto; z-index:2; background:transparent; color:#111111; }
+    .view-detail.is-zoom .ni-zoombar, .lb-ni .ni-zoombar{ align-self:end; justify-content:center; margin-bottom:min(calc((var(--lang-pad) - 11px) / 2 + 8px), calc(var(--lang-pad) - 11px)); height:auto; z-index:2; background:transparent; color:#111111; }
   }
   .ni-zoombar{ position:relative; grid-column:2 / 5; grid-row:3; align-self:end; justify-self:stretch;
     display:flex; align-items:flex-end; height:auto; padding:0; }
@@ -2171,33 +2170,19 @@
     html:has(.view-detail.active) .page{ padding-bottom:120px; }
   }
 
-  /* ===== 画像拡大表示 (作品詳細のグリッド画像クリックで開く。
-     詳細を持たない3作品は index / images の画像クリックでも
-     同じ拡大表示が開く — JS の data-zoom 参照) =====
-     拡大表示を開いても共通ヘッダー (左「oshima atelier」/
-     右「index, read」) はそのまま表示され続ける:
-     拡大表示はヘッダーの高さ (--head-h) 分だけ下から開き、
-     ヘッダー帯には重ならない。ヘッダー側は z-index を拡大表示より
-     上に置くが、背景は付けない (拡大表示中も含め常に透明で、
-     下の内容がヘッダーの文字の背後を通って見える)。
-     画像は表示領域の範囲に本来の比率・画角のまま収める
-     (max-width / max-height のみで、切り取らない)。
-     前後の送りは画像の両サイドには置かず、ヘッダーの
-     文字と同じ高さで画面中央に ← → をすぐ横に並べた
-     矢印ボタン (.sixa-lbnav、ヘッダー内) とキーボードの
-     ← → で行い、Esc / ヘッダー右上の close / 背景クリックで閉じる。
-     拡大表示中はヘッダー右上が「close」の文字のみになる
-     (×印は置かない)。左上の「oshima atelier」には番号や
-     写真家名を付けない。カウンターは中央の矢印の間に縦の
-     分数 (上: 現在の番号 / 線 / 下: 総数) で置き、文字の大きさは
-     「oshima atelier」と同じにする (.lb-frac)。作品タイトルは
-     詳細ページと統一し、ヘッダー左上の
-     「oshima atelier, タイトル」(.sixa-ptitle) で示す
-     (拡大表示の中の左下には置かない)。写真クレジットは
-     作品単位ではなく写真ごとに、その写真を撮った人の名前を
-     「photo: 名前」の形でヘッダー右上の close の左に
-     小さな文字で置く (.lb-credit。図面など写真でないものと、
-     撮影者表記の無い作品では出さない) */
+  /* ===== 画像拡大表示 (詳細を持たない作品を index / トップで
+     クリックしたときに開く単独表示。JS の data-zoom 参照。
+     作品詳細のグリッド画像は詳細画面のままの全画面表示
+     .view-detail.is-zoom で開く) =====
+     デザインは作品詳細の全画面表示と全く同じにする
+     (下の .lb のコメント参照): 左1列にテキスト、画像ラインに
+     作品タイトル、右3列分の縦線で囲まれた範囲の中央に
+     本来の比率・画角のまま写真、左下に言語選択、右上は
+     「close」の文字のみ (×印は置かない)。白地は画面上端まで
+     敷き、背後の index / トップの画像がヘッダーの文字に
+     被らないようにする。1点だけの表示のため前後の矢印・
+     カウンターは出さず、Esc / ヘッダー右上の close /
+     写真の範囲のクリックで閉じる */
   html:has(#lightbox:not([hidden])) .sixa-brand{ white-space:nowrap; }
   /* ===== 拡大表示中の写真クレジット (.lb-credit) =====
      ヘッダー右上の close の左に置く。要素はヘッダーバー
@@ -2239,11 +2224,50 @@
     white-space:nowrap; color:#111111; pointer-events:none; }
   .lb-credit:empty{ display:none; }
   @media(max-width:760px){ .sixa-lb-right{ gap:.8em; } .lb-credit{ font-size:17.68px; } }
-  .lb{ position:fixed; top:var(--head-h); left:0; right:0; bottom:0; z-index:100; background:#ffffff;
-    display:flex; align-items:center; justify-content:center;
-    padding:28px clamp(84px,8.5vw,112px); }
+  /* 単独表示 (index の3点・トップの詳細を持たない作品) も、
+     作品詳細の全画面表示 (.view-detail.is-zoom) と全く同じ
+     デザインにする: 中身は詳細と同じ .ni の4列グリッド
+     (.lb-ni) で、左1列にテキスト (カテゴリー, 年数)、
+     画像ライン (第2列・第1行) に作品タイトル、右3列分に
+     縦線で囲まれた表示範囲 (.ni-zoom) の中央へ本来の比率の
+     まま写真を1枚置く。行構成・左列と表示範囲の下端
+     (言語表記のライン)・クレジット行は、上の
+     .view-detail.is-zoom と共通の指定 (.lb-ni を併記した
+     規則) がそのまま決めるため、詳細の拡大表示と寸分
+     違わない。白地は画面上端まで敷く (top:0): ヘッダー帯の
+     分だけ下から開くと、背後の index / トップの画像が
+     透明なヘッダーの背後に透けて「oshima atelier」や
+     「close」に被って見えるため。ヘッダー自体は
+     z-index:120 でこの白地の上に残り、右上は close に
+     切り替わる (上の :has 条件)。左下の言語選択も詳細の
+     拡大表示と同じく表示し、白地より上に出す。
+     トップから開いたときも左上は現在ページのグレーに
+     せず、詳細と同じ黒にする */
+  .lb{ position:fixed; inset:0; z-index:100; background:#ffffff; }
   .lb[hidden]{ display:none; }
-  .lb-img{ max-width:100%; max-height:100%; width:auto; height:auto; }
+  /* .ni の左右余白は .page の余白 (12px) を差し引いた値だが、
+     .lb は画面いっぱいに敷くため、詳細と同じ画面端からの
+     距離になるよう --edge-offset そのものにする */
+  .ni.lb-ni{ padding-left:var(--edge-offset); padding-right:var(--edge-offset); }
+  html:has(#lightbox:not([hidden])) .sixa-langbar{ display:block; z-index:110; }
+  html:has(#lightbox:not([hidden])) .sixa-brand.is-current{ color:#111111; }
+  @media(max-width:760px){
+    /* 携帯版も詳細ページと同じ縦積み (タイトル → 左テキスト →
+       写真) にする。タイトルは詳細と同じ固定行 (.ni-title の
+       携帯指定) で素材開始ラインに置き、その高さ分を第1行に
+       予約する。写真は残りの高さの中で本来の比率のまま
+       中央に収め、縦線は引かない (詳細の携帯表示と同じ)。
+       言語選択の分だけ下を空ける */
+    .ni.lb-ni{ grid-template-columns:1fr;
+      grid-template-rows:calc(clamp(21px,1.6vw,27px) * 1.3) auto minmax(0,1fr);
+      gap:2.2em var(--grid-gap); height:100vh; height:100dvh;
+      padding:var(--start-line) var(--edge-offset) calc(var(--lang-pad) + clamp(21px,1.6vw,27px) * 1.3 + 14px); }
+    .lb-ni .ni-left{ grid-column:1; grid-row:2; overflow:visible;
+      margin-bottom:0; padding:0; }
+    .lb-ni .ni-zoom{ display:flex !important; grid-column:1; grid-row:3;
+      margin-bottom:0; border-left:0; border-right:0; }
+    .lb-ni .ni-zoombar{ display:none !important; }
+  }
   /* ===== 拡大表示の前後矢印はヘッダー中央に置く =====
      画像の両サイドの矢印は置かない。矢印の組 (.sixa-lbnav) は
      ヘッダーバー (.sixa-bar) の中に絶対配置し、横は画面中央
@@ -3682,13 +3706,21 @@
 </div>
 
 
-<!-- ======= 画像拡大表示 (作品詳細のグリッド画像クリックで開く) =======
-     写真クレジット (#lbCredit) はこのボックスの中ではなく、
-     ヘッダー右上の close の左に出す (ヘッダーバー内の
-     .sixa-lb-right、CSS の .lb-credit のコメント参照)。
-     中身と表示の切り替えは JS が行う -->
+<!-- ======= 画像拡大表示 (詳細を持たない作品の単独表示) =======
+     作品詳細の全画面表示 (.view-detail.is-zoom) と全く同じ
+     構成にする: 詳細と同じ .ni の4列グリッド (.lb-ni) で、
+     左1列にテキスト (カテゴリー, 年数)、画像ライン
+     (第2列・第1行) に作品タイトル、右3列分に縦線で
+     囲まれた表示範囲 (.ni-zoom) の中央へ写真を1枚置く。
+     タイトルと左テキストの中身は、クリックしたカードの
+     キャプションから JS が入れる (lbSetCaption 参照) -->
 <div class="lb" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="画像拡大表示">
-  <img class="lb-img" id="lbImg" alt="" />
+  <div class="ni lb-ni">
+    <div class="ni-left"><div class="ni-desc"><p id="lbMeta"></p></div></div>
+    <h1 class="ni-title" id="lbTitle"></h1>
+    <div class="ni-zoom"><img class="ni-zoom-img" id="lbImg" alt="" /></div>
+    <div class="ni-zoombar"><span class="ni-zoom-credit" id="lbZoomCredit"></span></div>
+  </div>
 </div>
 
 <script>
@@ -4684,7 +4716,44 @@ var lbImg = document.getElementById("lbImg");
 var lbCurEl = document.getElementById("lbCur");
 var lbTotalEl = document.getElementById("lbTotal");
 var lbCreditEl = document.getElementById("lbCredit");
+var lbTitleEl = document.getElementById("lbTitle");
+var lbMetaEl = document.getElementById("lbMeta");
 var lbList = [], lbIdx = 0;
+/* 単独表示のタイトル (画像ライン) と左テキストは、クリックした
+   カードのキャプション2行 (1行目=タイトル / 2行目=カテゴリー,
+   年数) からそのまま入れる。作品詳細の全画面表示と同じく
+   タイトルは画像ライン、左1列にテキストを置くためのもので、
+   新しい文言は作らない。index のキャプションは日英の
+   .kg-jp / .kg-en をそのまま複製して言語選択に追従させ、
+   トップのキャプション (日本語タイトル, 英語タイトル の併記)
+   は .sx-ten の前後で日英に分けて同じ出し分けにする */
+function lbSetCaption(el){
+  if(!lbTitleEl || !lbMetaEl) return;
+  lbTitleEl.textContent = "";
+  lbMetaEl.textContent = "";
+  if(!el) return;
+  var lines = el.querySelectorAll(".ix-line, .sx-line");
+  if(!lines.length){
+    lbTitleEl.textContent = el.getAttribute("data-side-alt") || "";
+    return;
+  }
+  var ten = lines[0].querySelector(".sx-ten");
+  if(ten){
+    var jp = document.createElement("span");
+    jp.className = "kg-jp";
+    jp.textContent = lines[0].textContent.replace(ten.textContent, "").trim();
+    var en = document.createElement("span");
+    en.className = "kg-en";
+    en.textContent = ten.textContent.replace(/^,\s*/, "").trim();
+    lbTitleEl.appendChild(jp);
+    lbTitleEl.appendChild(en);
+  } else {
+    Array.prototype.forEach.call(lines[0].childNodes, function(node){
+      lbTitleEl.appendChild(node.cloneNode(true));
+    });
+  }
+  if(lines[1]) lbMetaEl.textContent = lines[1].textContent.trim();
+}
 /* 写真ごとの撮影者は、写真データ側 (各 img の data-photo 属性) に
    持たせる。ファイル名の文字列一致には一切依存しない:
    公開ビルドでアセットの実ファイル名や URL が変わっても、
@@ -4905,18 +4974,21 @@ document.querySelectorAll(".ni-grid").forEach(function(grid){
   window.addEventListener("resize", niLayout);
 });
 /* data-zoom の付いた要素は、クリックでその画像1点を拡大表示で開く。
-   対象は images (トップ) の詳細ページを持たない作品と、
+   対象は images (トップ) の詳細ページを持たない作品
+   (柴又のホテル / N Studio / 2つの家の門扉) と、
    index の about 3点 (空（カラ） / 4 windows / 支えられた記憶)。
-   index でホバーが「設計中」になる作品 (柴又のホテル / N Studio /
-   2つの家の門扉) には data-zoom を付けず、クリックしても
-   拡大表示しない。拡大表示は本来の比率・画角のまま
-   切り取らない (.lb-img の作りどおり) */
+   index でホバーが「設計中」になる作品には data-zoom を
+   付けず、クリックしても拡大表示しない。拡大表示は作品詳細の
+   全画面表示と同じデザインで、本来の比率・画角のまま
+   切り取らない (.ni-zoom の作りどおり)。タイトルと
+   左テキストはカードのキャプションから入れる */
 document.querySelectorAll("[data-zoom]").forEach(function(el){
   var im = el.querySelector("img");
   if(!im) return;
   el.addEventListener("click", function(){
     lbList = [im]; lbIdx = 0;
     lb.classList.add("lb-single");
+    lbSetCaption(el);
     lb.hidden = false;
     document.documentElement.style.overflow = "hidden";
     lbShow();
@@ -4933,6 +5005,7 @@ document.querySelectorAll("[data-side-zoom]").forEach(function(el){
     im.alt = el.getAttribute("data-side-alt") || "";
     lbList = [im]; lbIdx = 0;
     lb.classList.add("lb-single");
+    lbSetCaption(el);
     lb.hidden = false;
     document.documentElement.style.overflow = "hidden";
     lbShow();
@@ -4952,7 +5025,11 @@ if(sixaCloseBtn) sixaCloseBtn.addEventListener("click", function(){
    押すと全画面を閉じて詳細グリッドに戻る */
 var sixaZoomXBtn = document.getElementById("sixaZoomX");
 if(sixaZoomXBtn) sixaZoomXBtn.addEventListener("click", function(){ zoomCloseFn(); });
-lb.addEventListener("click", function(e){ if(e.target === lb) lbCloseFn(); });
+/* 単独表示は1点だけのため、写真の表示範囲 (.ni-zoom) の
+   クリックでも閉じる (左テキスト・タイトルのクリックでは閉じない) */
+lb.addEventListener("click", function(e){
+  if(e.target === lb || (e.target.closest && e.target.closest(".ni-zoom"))) lbCloseFn();
+});
 document.addEventListener("keydown", function(e){
   if(zoomArt){
     if(e.key === "Escape") zoomCloseFn();
