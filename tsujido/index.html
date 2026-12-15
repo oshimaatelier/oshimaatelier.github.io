@@ -81,29 +81,32 @@
        padding-bottom の分だけ文字の行ボックスの下端が画面下端から
        上にある。拡大表示の画像の表示範囲 (3列分領域 =
        .ni-zoom) の下端は、この値を使ってそのラインに寸分違わず
-       一致させる (margin-bottom)。通常表示では合わせるのは
-       左右の縦線の下端だけで、写真グリッド (.ni-grid) 自体は
-       画面下端まで届かせ、スクロール途中は画像を画面端まで
-       表示する (.ni::before / ::after 参照)。ただし最後まで
-       スクロールしたときは末尾の画像の下に余白を作る
-       (--detail-end 参照)。
+       一致させる (margin-bottom)。通常表示の左右の縦線の
+       下端と、最後までスクロールしたときの末尾の画像の
+       下端は、このラインではなく左テキスト列の末尾の行の
+       下部のライン (画面下端から110px上) に合わせる
+       (.ni::before / ::after と .ni-grid の下余白参照)。
+       写真グリッド (.ni-grid) 自体は画面下端まで届かせ、
+       スクロール途中は画像を画面端まで表示する。
        言語表記本体もこの変数で置くため、両者は常に同じ値になる */
     --lang-pad:max(env(safe-area-inset-bottom, 0px), clamp(16px,2vw,36px));
     /* 作品詳細の下余白: .ni の下 padding は 0 とし、通常表示の
        写真グリッドは画面下端まで届かせ、スクロール途中は
        画像を画面端まで表示する。言語表記の下部のライン
-       (画面下端から --lang-pad 上) で止めるのは、拡大写真の
-       表示範囲と通常表示の左右の縦線。あわせて、最後まで
-       スクロールしたときだけ末尾の画像の下に同じ --lang-pad
-       分の余白 (--detail-end) を作り、末尾の画像の下端が
-       縦線の下端・言語表記の下部のラインに揃うようにする
-       (.ni-grid の padding-bottom。表示範囲自体は画面下端
-       までのままなので、途中の画像は画面端まで見える)。
-       テキスト列 (.ni-left) は例外で、
-       他ページのテキストスクロール列と同じ下余白 (110px) を
-       末尾に作る: 最後までスクロールしたとき、末尾の行が
-       左下の言語表示 (jp, en) の上に来て、jp, en がテキストに
-       隠れず見えるようにする (.ni-left の padding-bottom 参照)。
+       (画面下端から --lang-pad 上) で止めるのは拡大写真の
+       表示範囲だけ。テキスト列 (.ni-left) は他ページの
+       テキストスクロール列と同じ下余白 (110px) を末尾に作り、
+       最後までスクロールしたとき末尾の行が左下の言語表示
+       (jp, en) の上に来て、jp, en がテキストに隠れず見える
+       ようにする (.ni-left の padding-bottom 参照)。
+       通常表示では、最後までスクロールしたときの末尾の
+       画像の下端と左右の縦線の下端も、テキスト末尾の行と
+       同じ画面下端から110px上のラインに揃える (PC の
+       .ni-grid の padding-bottom と .ni::before / ::after の
+       bottom。表示範囲自体は画面下端までのままなので、
+       途中の画像は画面端まで見える)。スマホ版はテキストと
+       画像が縦積みでこのライン合わせは無いため、末尾の
+       余白は従来どおり --detail-end (--lang-pad) のまま。
        スクロールの途中では従来どおりテキストは jp, en の上を
        通る (固定表示のまま位置も変えない) */
     --detail-bottom:0px;
@@ -1855,15 +1858,18 @@
      上下の横線は引かない)。合わせるのは縦線だけで、
      スクロール途中は画像を画面下端まで表示する:
      写真グリッド (.ni-grid) の表示範囲自体は画面下端まで
-     届かせ (末尾の余白は padding-bottom の --detail-end)、
+     届かせ、末尾の余白 (padding-bottom) は左テキスト列と
+     同じ110pxにして、最後までスクロールしたときの末尾の
+     画像の下端をテキスト末尾の行の下部のラインに合わせる。
      縦線は
      グリッドの枠ではなく .ni の疑似要素で別に引く
      (枠にすると画像エリアの下端まで線が伸びてしまう)。
-     縦線の横位置・上端・下端は拡大表示と寸分違わず
+     縦線の横位置・上端は拡大表示と寸分違わず
      一致させる: 上端は素材の開始ライン
-     (var(--start-line) = 拡大表示の上端)、下端は
-     言語表記 (jp, en) の文字の下部のライン
-     (画面下端から var(--lang-pad) 上 = 拡大表示の下端)。
+     (var(--start-line) = 拡大表示の上端)。下端は拡大表示の
+     下端 (言語表記のライン) ではなく、末尾の画像の下端と
+     同じくテキスト末尾の行の下部のライン
+     (画面下端から110px上) で止める。
      横位置は拡大表示の枠と同じくエリアの内側:
      左線は第2列の左端、右線は第4列の右端から内側へ
      .5px。左線の left は .ni のパディングボックス
@@ -1900,18 +1906,19 @@
      見える。下端は従来どおり画面下端まで届いている
      (末尾の余白は各列の padding-bottom のまま)。
      タイトルは画像の上に残すため z-index で前面に置く
-     (背景は付けない)。縦線は従来どおり開始ラインから
-     言語表記のラインまでで、画面上端までは伸ばさない */
+     (背景は付けない)。縦線は開始ラインからテキスト末尾の
+     行の下部のライン (画面下端から110px上) までで、
+     画面上端までは伸ばさない */
   @media(min-width:761px){
     .ni{ position:relative; }
     .ni-left, .ni-grid{ margin-top:calc(-1 * var(--start-line)); padding-top:var(--start-line); }
     .ni-title{ position:relative; z-index:3; }
-    .ni::before, .ni::after{ content:""; position:absolute; top:var(--start-line); bottom:var(--lang-pad);
+    .ni::before, .ni::after{ content:""; position:absolute; top:var(--start-line); bottom:110px;
       width:.5px; background:#111111; pointer-events:none; z-index:2; }
     .ni::before{ left:calc(25% + clamp(14px,2.1vw,40px) / 2 - 6px + var(--grid-gap) / 4); }
     .ni::after{ right:calc(clamp(14px,2.1vw,40px) - 12px); }
     .view-detail.is-zoom .ni::before, .view-detail.is-zoom .ni::after{ display:none; }
-    .ni-grid{ padding-left:.5px; padding-right:.5px; }
+    .ni-grid{ padding-left:.5px; padding-right:.5px; padding-bottom:110px; }
     .ni-left > .ni-desc:first-child{ margin-top:-.3656rem; }
   }
   .ni-col{ flex:1; min-width:0; display:flex; flex-direction:column; gap:var(--grid-gap); }
