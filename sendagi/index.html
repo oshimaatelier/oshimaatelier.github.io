@@ -1944,9 +1944,14 @@
   .ni-row .v{ flex:1; min-width:0; }
   /* 掲載・受賞の各項目はお知らせのカードと同じ公式ページへの
      リンクにする。見た目は他の文字リンクと同じく下線なしで、
-     ホバー時は全体の a:hover でグレーになる */
+     ホバー時は全体の a:hover でグレーになる。
+     項目は1件1行ではなく「／」でつないで流す (「／」自体は
+     リンクの外)。折り返しで行頭に「／」が来ないよう、
+     「／」の前にワードジョイナー (&#8288;) を置いて前の項目と
+     離れないようにし、この行だけ禁則処理も厳密にする */
   .ni-row .v a{ text-decoration:none; }
   /* 長い文章は情報リスト (掲載・受賞の行も含む) の後に置く */
+  .ni-row--join .v{ line-break:strict; }
   .ni-desc--long{ margin-top:.8rem; border-top:.5px solid #111111; padding-top:calc(.8rem - .5px); }
   /* 長文テキストは右端もそろう両端揃え (justify)。最終行は既定で左寄せ */
   .ni-desc p, .ni-left .kg-jp p, .ni-left .kg-en p{ font-size:.8125rem; line-height:1.9; margin:0 0 1.4em; text-align:justify; }
@@ -3504,7 +3509,7 @@
           <div class="ni-row"><span class="k" data-ja="施工" data-en="construction">施工</span><span class="v kg-jp">株式会社梅原建設</span><span class="v kg-en">UMEHARA KENSETU Co., Ltd.</span></div>
           <div class="ni-row"><span class="k" data-ja="構造協力" data-en="structural advice">構造協力</span><span class="v kg-jp">soso (大川誠治)</span><span class="v kg-en">soso (Seiji Okawa)</span></div>
           <div class="ni-row"><span class="k" data-ja="写真" data-en="photo">写真</span><span class="v kg-jp">辻優史・小南弘季・井川直樹</span><span class="v kg-en">Masafumi Tsuji, Hiroki Kominami, Naoki Igawa</span></div>
-          <div class="ni-row"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://post-architecture-books.com/en/collections/jt/products/jt-202602" target="_blank" rel="noopener">住宅特集2026年2月号</a><br/><a href="https://kajima-publishing.co.jp/books/architecture/3elay-7uoj/" target="_blank" rel="noopener">SD 2026 塩崎太伸氏との往復書簡「イメージの取り扱い方」2026年12月</a><br/><a href="https://www.pla-navi.com/recipes/archives/1235" target="_blank" rel="noopener">プラナビ「プロの住宅レシピ」2026年11月</a><br/><a href="https://kenchiku.co.jp/online/kenchikusan/kenchikusan_no244.html" target="_blank" rel="noopener">KENCHIKU online No.244 2026年8月</a></span><span class="v kg-en"><a href="https://post-architecture-books.com/en/collections/jt/products/jt-202602" target="_blank" rel="noopener">Shinkenchiku Jutaku Tokushu, February 2026 issue</a><br/><a href="https://kajima-publishing.co.jp/books/architecture/3elay-7uoj/" target="_blank" rel="noopener">SD 2026 Correspondence with Taishin Shiozaki, "The Handling of Images", December 2026</a><br/><a href="https://www.pla-navi.com/recipes/archives/1235" target="_blank" rel="noopener">PlaNavi "Pro's Housing Recipe", November 2026</a><br/><a href="https://kenchiku.co.jp/online/kenchikusan/kenchikusan_no244.html" target="_blank" rel="noopener">KENCHIKU online No. 244, August 2026</a></span></div>
+          <div class="ni-row ni-row--join"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://post-architecture-books.com/en/collections/jt/products/jt-202602" target="_blank" rel="noopener">住宅特集2026年2月号</a>&#8288;／<a href="https://kajima-publishing.co.jp/books/architecture/3elay-7uoj/" target="_blank" rel="noopener">SD 2026 塩崎太伸氏との往復書簡「イメージの取り扱い方」2026年12月</a>&#8288;／<a href="https://www.pla-navi.com/recipes/archives/1235" target="_blank" rel="noopener">プラナビ「プロの住宅レシピ」2026年11月</a>&#8288;／<a href="https://kenchiku.co.jp/online/kenchikusan/kenchikusan_no244.html" target="_blank" rel="noopener">KENCHIKU online No.244 2026年8月</a></span><span class="v kg-en"><a href="https://post-architecture-books.com/en/collections/jt/products/jt-202602" target="_blank" rel="noopener">Shinkenchiku Jutaku Tokushu, February 2026 issue</a>&#8288;／<a href="https://kajima-publishing.co.jp/books/architecture/3elay-7uoj/" target="_blank" rel="noopener">SD 2026 Correspondence with Taishin Shiozaki, "The Handling of Images", December 2026</a>&#8288;／<a href="https://www.pla-navi.com/recipes/archives/1235" target="_blank" rel="noopener">PlaNavi "Pro's Housing Recipe", November 2026</a>&#8288;／<a href="https://kenchiku.co.jp/online/kenchikusan/kenchikusan_no244.html" target="_blank" rel="noopener">KENCHIKU online No. 244, August 2026</a></span></div>
         </div>
         <div class="ni-desc ni-desc--long">
           <div class="kg-jp">
@@ -3570,8 +3575,8 @@
           <div class="ni-row"><span class="k" data-ja="照明作品" data-en="lighting artwork">照明作品</span><span class="v kg-jp">岡安泉</span><span class="v kg-en">Izumi Okayasu</span></div>
           <div class="ni-row"><span class="k" data-ja="テキスタイル作品" data-en="textile artwork">テキスタイル作品</span><span class="v kg-jp">森山茜</span><span class="v kg-en">Akane Moriyama</span></div>
           <div class="ni-row"><span class="k" data-ja="写真" data-en="photo">写真</span><span class="v kg-jp">阿野太一</span><span class="v kg-en">Daichi Ano</span></div>
-          <div class="ni-row"><span class="k" data-ja="受賞" data-en="award">受賞</span><span class="v kg-jp"><a href="https://www.g-mark.org/gallery/winners/19472?text=59FU" target="_blank" rel="noopener">GOOD DESIGN AWARD 2023</a><br/><a href="https://kukan.design/award/2023_b04_0240/" target="_blank" rel="noopener">日本空間デザイン賞2023入選</a></span><span class="v kg-en"><a href="https://www.g-mark.org/gallery/winners/19472?text=59FU" target="_blank" rel="noopener">GOOD DESIGN AWARD 2023</a><br/><a href="https://kukan.design/award/2023_b04_0240/" target="_blank" rel="noopener">Japan Spatial Design Award 2023 - Selected</a></span></div>
-          <div class="ni-row"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">新建築2024年4月号</a><br/><a href="https://www.sumai-niigata.net/" target="_blank" rel="noopener">住まいnet新潟vol.35</a></span><span class="v kg-en"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">Shinkenchiku April 2024 Issue</a><br/><a href="https://www.sumai-niigata.net/" target="_blank" rel="noopener">Sumai net Niigata Vol. 35</a></span></div>
+          <div class="ni-row ni-row--join"><span class="k" data-ja="受賞" data-en="award">受賞</span><span class="v kg-jp"><a href="https://www.g-mark.org/gallery/winners/19472?text=59FU" target="_blank" rel="noopener">GOOD DESIGN AWARD 2023</a>&#8288;／<a href="https://kukan.design/award/2023_b04_0240/" target="_blank" rel="noopener">日本空間デザイン賞2023入選</a></span><span class="v kg-en"><a href="https://www.g-mark.org/gallery/winners/19472?text=59FU" target="_blank" rel="noopener">GOOD DESIGN AWARD 2023</a>&#8288;／<a href="https://kukan.design/award/2023_b04_0240/" target="_blank" rel="noopener">Japan Spatial Design Award 2023 - Selected</a></span></div>
+          <div class="ni-row ni-row--join"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">新建築2024年4月号</a>&#8288;／<a href="https://www.sumai-niigata.net/" target="_blank" rel="noopener">住まいnet新潟vol.35</a></span><span class="v kg-en"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">Shinkenchiku April 2024 Issue</a>&#8288;／<a href="https://www.sumai-niigata.net/" target="_blank" rel="noopener">Sumai net Niigata Vol. 35</a></span></div>
         </div>
         <div class="ni-desc ni-desc--long">
           <div class="kg-jp">
@@ -3641,7 +3646,7 @@
           <div class="ni-row"><span class="k" data-ja="年" data-en="year">年</span><span class="v">2021-</span></div>
           <div class="ni-row"><span class="k" data-ja="用途" data-en="use">用途</span><span class="v" data-ja="アートプロジェクト" data-en="art project">アートプロジェクト</span></div>
           <div class="ni-row"><span class="k" data-ja="協働" data-en="collaboration">協働</span><span class="v kg-jp">柳田庸子・中本千晴</span><span class="v kg-en">Yoko Yanagida, Chiharu Nakamoto</span></div>
-          <div class="ni-row"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">新建築2024年4月号</a></span><span class="v kg-en"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">Shinkenchiku April 2024 Issue</a></span></div>
+          <div class="ni-row ni-row--join"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">新建築2024年4月号</a></span><span class="v kg-en"><a href="https://post-architecture-books.com/products/sk-202404" target="_blank" rel="noopener">Shinkenchiku April 2024 Issue</a></span></div>
         </div>
         <div class="ni-desc ni-desc--long">
           <div class="kg-jp">
@@ -3682,7 +3687,7 @@
           <div class="ni-row"><span class="k" data-ja="構造設計" data-en="structure">構造設計</span><span class="v kg-jp">坂田涼太郎構造設計事務所</span><span class="v kg-en">Ryotaro Sakata Structural Engineers</span></div>
           <div class="ni-row"><span class="k" data-ja="施工" data-en="construction">施工</span><span class="v kg-jp">クマイ商店</span><span class="v kg-en">Kumai Shoten</span></div>
           <div class="ni-row"><span class="k" data-ja="写真" data-en="photo">写真</span><span class="v kg-jp">永井杏奈</span><span class="v kg-en">Anna Nagai</span></div>
-          <div class="ni-row"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://www.pla-navi.com/recipes/archives/recipe-1761" target="_blank" rel="noopener">プラナビ「プロの住宅レシピ」2025年10月</a><br/><a href="https://japan-architect.co.jp/shop/jutakutokushu/jt-201911/" target="_blank" rel="noopener">住宅特集2019年11月号</a></span><span class="v kg-en"><a href="https://www.pla-navi.com/recipes/archives/recipe-1761" target="_blank" rel="noopener">PlaNavi "Pro's Housing Recipe", October 2025</a><br/><a href="https://japan-architect.co.jp/shop/jutakutokushu/jt-201911/" target="_blank" rel="noopener">Shinkenchiku Jutaku Tokushu, November 2019 issue</a></span></div>
+          <div class="ni-row ni-row--join"><span class="k" data-ja="掲載" data-en="press">掲載</span><span class="v kg-jp"><a href="https://www.pla-navi.com/recipes/archives/recipe-1761" target="_blank" rel="noopener">プラナビ「プロの住宅レシピ」2025年10月</a>&#8288;／<a href="https://japan-architect.co.jp/shop/jutakutokushu/jt-201911/" target="_blank" rel="noopener">住宅特集2019年11月号</a></span><span class="v kg-en"><a href="https://www.pla-navi.com/recipes/archives/recipe-1761" target="_blank" rel="noopener">PlaNavi "Pro's Housing Recipe", October 2025</a>&#8288;／<a href="https://japan-architect.co.jp/shop/jutakutokushu/jt-201911/" target="_blank" rel="noopener">Shinkenchiku Jutaku Tokushu, November 2019 issue</a></span></div>
         </div>
         <div class="ni-desc ni-desc--long">
           <div class="kg-jp">
