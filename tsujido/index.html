@@ -2100,6 +2100,10 @@
      撮影者の無い写真では中身が空になり、文字は出ない */
   .ni-zoom-credit{ margin:0; text-align:center;
     font-size:11px; line-height:1; color:#111111; white-space:nowrap; }
+  /* スマホ版 index から開く拡大表示専用の右下クレジット。
+     PC とスマホ版トップ等の拡大表示では出さない
+     (表示は下の携帯ブロックの .lb-from-index 指定だけ) */
+  .lb-photo-credit{ display:none; }
   /* ===== 矢印・分数の組はヘッダーの文字と同じラインに置く =====
      画像の中心には置かない。横位置は従来どおり画像の表示範囲
      (.ni-zoom = 3列分) の中央 (left:50% + translateX(-50%))。
@@ -2247,6 +2251,47 @@
     .lb-ni .ni-zoombar{ display:flex !important; position:absolute;
       left:0; right:0; justify-content:center;
       bottom:calc(var(--lang-pad) + (clamp(21px,1.6vw,27px) * 1.3 - 11px) / 2); }
+    /* ===== スマホ版 index から開く拡大表示だけ =====
+       トップから開く拡大表示と PC 版は従来どおり変えない。
+       画像の開始位置は画面上端からの絶対位置では固定せず、
+       スマホ版プロジェクト詳細画面と同じ決め方にする:
+       テキスト行 (第2行) は書いてあるテキストの高さのまま
+       (auto) とし、その直後の画像行 (第3行) との間隔は
+       詳細画面のテキストから最初の画像までの間隔と全く同じ
+       グリッド行間 2.2em にする。テキスト量が違えば画像の
+       開始位置はその分だけ下がる。
+       下段テキスト (.lb-note: 設計中 / AS リンク) が無い
+       作品では、上段テキストの下余白 (1.4em) を外し、
+       テキストの下端から画像上端までの間隔が 2.2em の
+       まま変わらないようにする。
+       画像は表示範囲の上端に付け、左右余白は詳細画面の
+       画像と同じ --edge-offset のまま、利用可能幅いっぱい
+       (Max) で本来の比率のまま切り取らない。
+       クレジットは画面下中央の行 (.ni-zoombar) には出さず、
+       写真のすぐ下・右揃えに、スマホ版詳細画面の
+       .ni-photo-credit と全く同じ表記・大きさ・間隔で出す
+       (撮影者は各写真の data-photo から JS が入れる。
+       無い写真では空になり要素自体を出さない)。
+       前後矢印と「何分の何」の分数 (.lb-zoom-nav) は
+       スマホ版 index の拡大表示では出さない。絶対配置の
+       要素のため、消しても画像上端とクレジット位置は
+       ずれない */
+    .lb.lb-from-index .ni-desc p:has(+ .lb-note:empty){
+      margin-bottom:0; }
+    .lb.lb-from-index .lb-ni .ni-zoom{
+      flex-direction:column; align-items:stretch;
+      justify-content:flex-start; }
+    .lb.lb-from-index .lb-ni .ni-zoom-img{
+      width:100%; height:auto; object-fit:contain;
+      object-position:top center; }
+    .lb.lb-from-index .lb-ni .ni-zoombar{ display:none !important; }
+    .lb.lb-from-index .lb-photo-credit{
+      display:block; align-self:stretch; margin-top:5px;
+      text-align:right; font-size:8.5px; line-height:1;
+      letter-spacing:.02em; white-space:nowrap; color:#111111;
+      pointer-events:none; }
+    .lb.lb-from-index .lb-photo-credit:empty{ display:none; }
+    .lb.lb-from-index .lb-zoom-nav{ display:none !important; }
   }
   /* ===== 拡大表示の前後矢印は作品詳細の拡大表示と全く同じ =====
      矢印・分数の組は詳細と同じ .ni-zoom-nav をそのまま使い、
@@ -3698,7 +3743,7 @@
     <div class="ni-left"><div class="ni-desc"><p id="lbMeta"></p><p class="lb-note" id="lbNote"></p></div></div>
     <h1 class="ni-title" id="lbTitle"></h1>
     <button type="button" class="lb-btn ni-back lb-back" id="lbBack" aria-label="元の画面に戻る"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button>
-    <div class="ni-zoom"><img class="ni-zoom-img" id="lbImg" alt="" /><div class="ni-zoom-nav lb-zoom-nav" aria-label="画像送り"><button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="前の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button><span class="lb-frac" aria-hidden="true"><span id="lbCur">1</span><span id="lbTotal">1</span></span><button type="button" class="lb-btn lb-next" id="lbNext" aria-label="次の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M3 20 L69 20 M51 3 C54.5 11.5 60.5 17.8 69 20 C60.5 22.2 54.5 28.5 51 37" /></svg></button></div></div>
+    <div class="ni-zoom"><img class="ni-zoom-img" id="lbImg" alt="" /><span class="lb-photo-credit" id="lbPhotoCredit"></span><div class="ni-zoom-nav lb-zoom-nav" aria-label="画像送り"><button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="前の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M69 20 L3 20 M21 3 C17.5 11.5 11.5 17.8 3 20 C11.5 22.2 17.5 28.5 21 37" /></svg></button><span class="lb-frac" aria-hidden="true"><span id="lbCur">1</span><span id="lbTotal">1</span></span><button type="button" class="lb-btn lb-next" id="lbNext" aria-label="次の画像"><svg class="lb-arrow" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M3 20 L69 20 M51 3 C54.5 11.5 60.5 17.8 69 20 C60.5 22.2 54.5 28.5 51 37" /></svg></button></div></div>
     <div class="ni-zoombar"><span class="ni-zoom-credit" id="lbZoomCredit"></span></div>
   </div>
 </div>
@@ -4694,6 +4739,7 @@ var lbImg = document.getElementById("lbImg");
 var lbCurEl = document.getElementById("lbCur");
 var lbTotalEl = document.getElementById("lbTotal");
 var lbZoomCreditEl = document.getElementById("lbZoomCredit");
+var lbPhotoCreditEl = document.getElementById("lbPhotoCredit");
 var lbTitleEl = document.getElementById("lbTitle");
 var lbMetaEl = document.getElementById("lbMeta");
 var lbNoteEl = document.getElementById("lbNote");
@@ -4814,6 +4860,15 @@ function lbShow(){
     var cr = lb.classList.contains("lb-single") ? "" : lbCreditOf(lbList[lbIdx]);
     lbZoomCreditEl.textContent = lbCreditText(cr);
   }
+  if(lbPhotoCreditEl){
+    /* スマホ版 index の拡大表示用に、写真のすぐ下・右揃えで
+       出すクレジット (#lbPhotoCredit) にも同じ文言を入れる。
+       撮影者は写真ごとの data-photo から読み、無い写真では
+       空にする。表示の出し分けは CSS 側
+       (.lb-from-index の携帯指定だけ) が行うため、
+       PC 版とスマホ版トップの拡大表示には出ない */
+    lbPhotoCreditEl.textContent = lbCreditText(lbCreditOf(lbList[lbIdx]));
+  }
 }
 function lbMove(d){ if(lbList.length < 2) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); }
 function lbCloseFn(){
@@ -4821,7 +4876,9 @@ function lbCloseFn(){
   var z = lb.querySelector(".ni-zoom");
   if(z) z.classList.remove("cur-prev", "cur-next");
   document.documentElement.style.overflow = "";
+  lb.classList.remove("lb-from-index");
   if(lbZoomCreditEl){ lbZoomCreditEl.textContent = ""; }
+  if(lbPhotoCreditEl){ lbPhotoCreditEl.textContent = ""; }
 }
 /* ===== 作品詳細の全画面表示 (PC) =====
    グリッドの画像をクリックすると、別画面の拡大表示ではなく、
@@ -5027,6 +5084,11 @@ document.querySelectorAll("[data-zoom-group]").forEach(function(el){
     lbList = cards.map(function(c){ return c.querySelector("img"); });
     lbIdx = cards.indexOf(el);
     lb.classList.toggle("lb-single", cards.length < 2);
+    /* スマホ版 index から開いたときだけ、画像上端の固定・
+       最大幅・右下クレジット・矢印と分数の非表示を効かせる
+       (CSS の .lb-from-index 携帯指定)。トップから開いた
+       ときは付けず、従来の拡大表示のままにする */
+    lb.classList.toggle("lb-from-index", !!el.closest("#view-index"));
     lb.hidden = false;
     document.documentElement.style.overflow = "hidden";
     lbShow();
@@ -5045,6 +5107,7 @@ document.querySelectorAll("[data-side-zoom]").forEach(function(el){
     im.alt = el.getAttribute("data-side-alt") || "";
     lbList = [im]; lbCards = [el]; lbIdx = 0;
     lb.classList.add("lb-single");
+    lb.classList.remove("lb-from-index");
     lb.hidden = false;
     document.documentElement.style.overflow = "hidden";
     lbShow();
