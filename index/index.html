@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CMW7P1LJG7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-CMW7P1LJG7');
+</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -984,6 +993,14 @@
      スタッフ行とも半行間 .3656rem を差し引く)。
      スタッフの文字の大きさ・並びは変えない */
   .about-profile .rd-staff{
+    border-top:.5px solid #111111; margin-top:calc(var(--info-block-gap) - .3656rem); padding-top:calc(var(--info-block-gap) - .3656rem); }
+  /* 「私たちについて」の一番下、スタッフの下にも同じ細い黒の
+     横線を引き、その下に著作権の文 (旧サイトの文) を置く。
+     線の上下の間隔はスタッフ区切りと同じ --info-block-gap
+     基準 (本文・スタッフ行とも半行間 .3656rem を差し引く)。
+     文は本文 (.txt) と同じ大きさ・両端揃えで、日英は併記せず
+     言語選択で切り替わる */
+  .about-profile .about-copyright{
     border-top:.5px solid #111111; margin-top:calc(var(--info-block-gap) - .3656rem); padding-top:calc(var(--info-block-gap) - .3656rem); }
   /* 略歴 (代表 大島彩 + 本文) とスタッフは about の中央列の
      続きに置く。本文は通常の本文サイズ (.8125rem / 1.9、
@@ -2901,6 +2918,10 @@
                 <p class="lines staff-line">STAFF：naoki igawa</p>
                 <p class="lines staff-line">FORMER STAFF：yasuyoshi kurosu</p>
               </div>
+            </div>
+            <div class="about-copyright">
+              <p class="txt rd-ja">当サイトに掲載される画像の著作権・肖像権等は当社または各権利所有者に帰属します。私的利用など法律により認められる範囲を超えて、無断で複製、改ざん、頒布することはできません。</p>
+              <p class="txt rd-en">The copyrights and portrait rights of the images on this site belong to the Company or to the respective rights holders.</p>
             </div>
             </div>
             </div>
