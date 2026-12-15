@@ -2282,10 +2282,18 @@
      で、背後の index がうっすら見えたままになる。
      作品名は押したカードのキャプション1行目をそのまま
      入れる (日英は .kg-jp / .kg-en で言語選択に追従)。
-     選択肢はヘッダーの「index, info」と同じカンマ区切りの
-     文字だけにし、ホバーでグレーになる。開く側は実際の
-     リンク要素で、従来どおり新しいタブでAS公式サイトの
-     該当ページを開く (リンク先はカードの href のまま) */
+     本文では、ASが大島彩の元職場 (旧・青木淳建築計画
+     事務所) で、この作品がそこで担当したプロジェクト
+     であること、リンク先がASの公式サイト (外部サイト)
+     であることを、初めて見る人にも分かる文で示す。
+     選択肢は「開く / 戻る」の文字だけにせず、行き先まで
+     書いた大きなボタンにする (お問い合わせ確認画面の
+     送信ボタン = 黒塗り、修正ボタン = 白地に.5px枠と
+     同じ作り)。開く側は実際のリンク要素で、従来どおり
+     新しいタブでAS公式サイトの該当ページを開く
+     (リンク先はカードの href のまま)。閉じる×印は
+     パネルの隅ではなく画面右上の端 (ヘッダーの文字と
+     同じ行・右端は --edge-offset) に置く */
   .as-confirm{ position:fixed; inset:0; z-index:200; display:flex;
     align-items:center; justify-content:center;
     padding:var(--edge-offset);
@@ -2296,7 +2304,30 @@
   .as-confirm.is-open{ opacity:1; }
   .as-confirm-panel{ width:min(430px,100%); background:#ffffff;
     border:.5px solid #111111; padding:clamp(28px,4vw,44px);
+    max-height:calc(100dvh - 2 * var(--edge-offset));
+    overflow-y:auto; scrollbar-width:none;
     transform:translateY(6px); transition:transform .25s ease; }
+  .as-confirm-panel::-webkit-scrollbar{ display:none; width:0; height:0; }
+  /* 閉じる×印: 画面右上の端。押せる範囲は44px四方で、
+     ×の線 (26px) の右端をヘッダーの右端
+     (--edge-offset) に、中心をヘッダーの文字の行の
+     中心に合わせる。ホバーで他の文字と同じグレーになる */
+  .as-confirm-x{ position:absolute; right:var(--edge-offset);
+    top:calc(clamp(16px,2vw,36px) + (clamp(21px,1.6vw,27px) * 1.3 - 44px) / 2);
+    width:44px; height:44px; padding:0; background:none; border:0;
+    cursor:pointer; color:#111111; }
+  @media(max-width:760px){
+    /* 携帯ではヘッダーの文字が24px固定のため、行の中心も
+       その高さ (24px × 1.3) で合わせ直す */
+    .as-confirm-x{ top:calc(clamp(16px,2vw,36px) + (24px * 1.3 - 44px) / 2); }
+  }
+  .as-confirm-x span{ position:absolute; right:0; top:50%;
+    width:26px; height:1px; margin-top:-.5px; background:#111111; }
+  .as-confirm-x span:first-child{ transform:rotate(45deg); }
+  .as-confirm-x span:last-child{ transform:rotate(-45deg); }
+  .as-confirm-x:hover span{ background:#a3a3a3; }
+  .as-confirm-x:focus-visible{ outline:.5px solid #a3a3a3; outline-offset:2px;
+    text-decoration:none; }
   .as-confirm.is-open .as-confirm-panel{ transform:none; }
   @media (prefers-reduced-motion: reduce){
     .as-confirm, .as-confirm-panel{ transition:none; }
@@ -2309,13 +2340,24 @@
     margin:0 0 1.1em; }
   .as-confirm-title{ font-size:clamp(19px,1.6vw,24px); line-height:1.45;
     font-weight:normal; margin:0 0 .9em; }
-  .as-confirm-text{ font-size:.8125rem; line-height:1.9; margin:0; }
-  .as-confirm-actions{ display:flex; align-items:baseline; gap:.45em;
-    margin-top:2.2em; font-size:clamp(18px,1.5vw,22px); line-height:1.3; }
+  .as-confirm-text{ font-size:.9375rem; line-height:1.9; margin:0; }
+  /* 選択肢は行き先まで書いた大きなボタンを縦に2つ並べる。
+     上 (ASの公式サイトを開く) はお問い合わせの送信ボタン
+     と同じ黒塗り、下 (このページに戻る) は確認画面の
+     修正ボタンと同じ白地に.5pxの黒枠 */
+  .as-confirm-actions{ display:flex; flex-direction:column; gap:12px;
+    margin-top:2em; }
   .as-confirm-actions a, .as-confirm-actions button{
-    background:none; border:0; padding:.35em 0; cursor:pointer;
-    font:inherit; color:#111111; text-decoration:none; letter-spacing:.01em; }
-  .as-confirm-actions a:hover, .as-confirm-actions button:hover{ color:#a3a3a3; }
+    display:block; width:100%; text-align:center; cursor:pointer;
+    font:inherit; font-size:.9375rem; line-height:1.4;
+    padding:15px 18px; text-decoration:none; letter-spacing:.01em; }
+  .as-confirm-actions .as-confirm-open{
+    background:#111111; color:#ffffff; border:.5px solid #111111; }
+  .as-confirm-actions .as-confirm-open:hover{
+    background:#3d3d3d; color:#ffffff; }
+  .as-confirm-actions .as-confirm-back{
+    background:#ffffff; color:#111111; border:.5px solid #111111; }
+  .as-confirm-actions .as-confirm-back:hover{ color:#a3a3a3; }
   /* 確認が出ている間は背後の index をスクロールさせない */
   html.as-confirm-open{ overflow:hidden; }
 
@@ -3705,13 +3747,14 @@
      カードから JS が入れる。日英は .kg-jp / .kg-en で
      左下の言語選択に追従する -->
 <div class="as-confirm" id="asConfirm" hidden>
+  <button type="button" class="as-confirm-x" id="asConfirmX" aria-label="閉じてこのページに戻る / Close and stay on this page"><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
   <div class="as-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="asConfirmTitle" aria-describedby="asConfirmText">
     <p class="as-confirm-logo" aria-hidden="true">AS</p>
     <h2 class="as-confirm-title" id="asConfirmTitle"></h2>
-    <p class="as-confirm-text" id="asConfirmText"><span class="kg-jp">この作品は、ASの公式サイトで紹介されています。<br />外部サイトを開きますか？</span><span class="kg-en">This project is presented on the official website of AS.<br />Would you like to open the external site?</span></p>
+    <p class="as-confirm-text" id="asConfirmText"><span class="kg-jp">この作品は、大島彩が以前勤めていた設計事務所「AS（旧・青木淳建築計画事務所）」で担当したプロジェクトです。<br />リンク先はAS公式サイト（外部サイト）です。</span><span class="kg-en">Aya Oshima worked on this project at AS (formerly Jun Aoki &amp; Associates), the architecture practice where she previously worked.<br />The link leads to the official AS website (external site).</span></p>
     <div class="as-confirm-actions">
-      <a id="asConfirmOpen" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="kg-jp">開く</span><span class="kg-en">open</span></a><span aria-hidden="true">,</span>
-      <button type="button" id="asConfirmBack"><span class="kg-jp">戻る</span><span class="kg-en">back</span></button>
+      <a class="as-confirm-open" id="asConfirmOpen" href="https://as-associates.jp/" target="_blank" rel="noopener"><span class="kg-jp">ASの公式サイトを開く</span><span class="kg-en">Open the official AS website</span><span aria-hidden="true"> ↗</span></a>
+      <button type="button" class="as-confirm-back" id="asConfirmBack"><span class="kg-jp">このページに戻る</span><span class="kg-en">Stay on this page</span></button>
     </div>
   </div>
 </div>
@@ -5096,8 +5139,9 @@ window.addEventListener("popstate", function(){
 
 /* AS作品 (index でAS公式サイトへリンクする4点) は、PC・
    スマホとも押した瞬間に外部サイトへ飛ばさず、まず確認
-   (.as-confirm) を出す。「開く」で従来どおり新しいタブで
-   カードのリンク先を開き、「戻る」・幕のクリック・Esc で
+   (.as-confirm) を出す。「ASの公式サイトを開く」で従来
+   どおり新しいタブでカードのリンク先を開き、「この
+   ページに戻る」・画面右上の×印・幕のクリック・Esc で
    index にそのまま留まる。作品名はカードのキャプション
    1行目 (日英の .kg-jp / .kg-en を含む) をそのまま移すため、
    言語選択にも追従する。修飾キー付きクリック (新しい
@@ -5108,6 +5152,7 @@ window.addEventListener("popstate", function(){
   var title = document.getElementById("asConfirmTitle");
   var openLink = document.getElementById("asConfirmOpen");
   var backBtn = document.getElementById("asConfirmBack");
+  var xBtn = document.getElementById("asConfirmX");
   var lastCard = null;
   function show(card){
     lastCard = card;
@@ -5138,8 +5183,9 @@ window.addEventListener("popstate", function(){
     });
   });
   backBtn.addEventListener("click", function(){ hide(true); });
-  /* 「開く」はリンクの通常動作 (新しいタブ) に任せ、
-     確認だけ閉じる */
+  xBtn.addEventListener("click", function(){ hide(true); });
+  /* 「ASの公式サイトを開く」はリンクの通常動作
+     (新しいタブ) に任せ、確認だけ閉じる */
   openLink.addEventListener("click", function(){ hide(true); });
   box.addEventListener("click", function(e){
     if(e.target === box) hide(true);
@@ -5150,8 +5196,8 @@ window.addEventListener("popstate", function(){
       e.stopPropagation();
       hide(true);
     } else if(e.key === "Tab"){
-      /* フォーカスは「開く」「戻る」の間だけを巡る */
-      var items = [openLink, backBtn];
+      /* フォーカスは×印と2つのボタンの間だけを巡る */
+      var items = [xBtn, openLink, backBtn];
       var i = items.indexOf(document.activeElement);
       e.preventDefault();
       var next = e.shiftKey
