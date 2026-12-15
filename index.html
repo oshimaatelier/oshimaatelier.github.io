@@ -450,6 +450,40 @@
   html:has(#view-info.active) .info-bottom-links{ display:block; }
   .info-bottom-links a{ color:#111111; text-decoration:none; white-space:nowrap; }
   .info-bottom-links a:hover{ color:#a3a3a3; text-decoration:none; }
+  /* 作品詳細の右下の「next project」: 最後までスクロールした
+     ときだけ出す (JS が html.next-project-on を付け外しする)。
+     文字の大きさ・書体・色・行間・下余白 (--lang-pad) は
+     左下の言語選択「jp, en」および右下の「map, instagram」と
+     全く同じにし、下のラインを揃える。右端は画面右端から
+     --edge-offset で、PC の写真グリッドの右端・携帯版の
+     既存の右下表示の右端と一致する。ホバー時は他の文字と
+     同じグレー (#a3a3a3) で下線は付けない。拡大表示中
+     (詳細の全画面表示・index 形式の拡大表示) と携帯版
+     メニュー表示中は出さない */
+  .next-project{ display:none; position:fixed; right:var(--edge-offset); bottom:0;
+    margin:0; padding:0 0 var(--lang-pad); border:0; background:none; cursor:pointer;
+    z-index:60; font:inherit; font-size:clamp(21px,1.6vw,27px); line-height:1.3;
+    letter-spacing:.01em; color:#111111; white-space:nowrap; }
+  html.next-project-on .next-project{ display:block; }
+  .next-project:hover{ color:#a3a3a3; text-decoration:none; }
+  html:has(#lightbox:not([hidden])) .next-project,
+  html:has(.view-detail.is-zoom) .next-project,
+  html.mobile-menu-open .next-project{ display:none; }
+  /* 辻堂の減築のあとは無し: 辻堂の詳細では最後まで
+     スクロールしても「next project」を出さない
+     (JS 側でも付けない。クラスが残っていても出ないよう
+     ここでも止める。携帯版でも右下には何も出さず、
+     「map, instagram」は下の規則のまま復活させない) */
+  html:has(#view-tsujido.active) .next-project{ display:none; }
+  /* 携帯版の作品詳細では、最後まで送ったときに出ていた
+     右下の「map, instagram」を無くし、その位置には
+     「next project」を出す (上の指定。右端・下のライン・
+     文字の大きさは同じ)。メニューを開いている間は従来
+     どおり「map, instagram」を出すため対象から外す。
+     携帯版の他のページと PC 版は変えない */
+  @media(max-width:760px){
+    html:has(.view-detail.active):not(.mobile-menu-open) .info-bottom-links{ display:none; }
+  }
   .sixa-langbar button.on:hover{ color:#a3a3a3; text-decoration:none; }
   /* 左下の言語選択に末尾の内容が隠れないよう、対象ページでは下余白を足す */
   html:has(#view-info.active) .page,
@@ -2842,6 +2876,19 @@
        (html:has(#view-info.active) と携帯幅の
        html.mobile-menu-open) で行う -->
   <div class="info-bottom-links"><a class="rd-ja" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B%E6%B5%9C%E7%94%BA2-24-8" target="_blank" rel="noopener">map</a><a class="rd-en" href="https://www.google.com/maps/search/?api=1&amp;query=2-24-8+Nihonbashi-Hamacho+Chuo-ku+Tokyo" target="_blank" rel="noopener">map</a><span aria-hidden="true">, </span><a class="info-insta" href="https://www.instagram.com/oshima.atelier/" target="_blank" rel="noopener">instagram</a></div>
+
+  <!-- ======= 作品詳細の右下の「next project」(固定) =======
+       プロジェクト詳細で最後までスクロールしたときだけ、
+       左下の言語選択「jp, en」と同じ大きさで右下に出す
+       (表示の付け外しは末尾のスクリプトが
+       html.next-project-on で行う)。押すと index の並びで
+       次のプロジェクトへ飛ぶ: 詳細のある作品はその詳細へ、
+       詳細の無い作品は index で開くのと同じ拡大表示へ。
+       辻堂の減築のあとは無しのため、辻堂の詳細では
+       出さない。携帯版の作品詳細では右下の
+       「map, instagram」の代わりにこれを出し、辻堂では
+       どちらも出さない -->
+  <button type="button" class="next-project" id="nextProject">next project</button>
 
   <!-- ======= PROJECTS (top) ======= -->
   <main id="view-projects" class="view active">
@@ -5311,6 +5358,88 @@ window.addEventListener("popstate", function(){
 })();
 
 
+</script>
+<script>
+/* 作品詳細の右下の「next project」: 最後までスクロールした
+   ときだけ出す。PC は右の画像列 (.ni-grid) が最後まで来た
+   とき (スクロール不要な短い作品では最初から)、携帯版は
+   ページ自体を最後まで送ったときだけ、html.next-project-on
+   を付ける。拡大表示中 (詳細の全画面表示 .is-zoom と
+   index 形式の拡大表示 #lightbox) と携帯版メニュー表示中は
+   出さない。画像の読み込み前は高さが確定しておらず末尾を
+   誤判定するため、表示中の詳細の画像が全て読み込まれる
+   までは出さない。
+   押したときの飛び先は index のカードの並びそのもので決める:
+   表示中の作品のカードの次のカードをそのまま押す形にし、
+   詳細のある作品はその詳細へ、詳細の無い作品 (WIP / AS /
+   学生) は index で開くのと同じ拡大表示へ行く。
+   辻堂の減築のあとは無しのため、辻堂の詳細では表示も
+   遷移もしない (柴又のホテルの拡大表示へは飛ばさない。
+   携帯版でも「map, instagram」は復活させず右下は空)。
+   ページ切替・拡大表示の開閉・言語切替・情報の開閉・
+   画像の読み込み・画面幅の変化でも測り直す */
+(function(){
+  var btn = document.getElementById("nextProject");
+  if(!btn) return;
+  function imagesReady(cur){
+    var imgs = cur.querySelectorAll(".ni-grid img");
+    for(var i = 0; i < imgs.length; i++){
+      if(!imgs[i].complete) return false;
+    }
+    return true;
+  }
+  function updateNextProject(){
+    var root = document.documentElement;
+    var cur = document.querySelector(".view-detail.active");
+    var lb = document.getElementById("lightbox");
+    if(!cur || cur.id === "view-tsujido" ||
+       cur.classList.contains("is-zoom") ||
+       (lb && !lb.hidden) || root.classList.contains("mobile-menu-open") ||
+       !imagesReady(cur)){
+      root.classList.remove("next-project-on");
+      return;
+    }
+    var atEnd;
+    if(window.innerWidth > 760){
+      var grid = cur.querySelector(".ni-grid");
+      if(!grid){ root.classList.remove("next-project-on"); return; }
+      atEnd = grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 4;
+    } else {
+      var doc = document.scrollingElement || document.documentElement;
+      atEnd = doc.scrollTop + window.innerHeight >= doc.scrollHeight - 4;
+    }
+    root.classList.toggle("next-project-on", !!atEnd);
+  }
+  function scheduleNextProject(){
+    requestAnimationFrame(updateNextProject);
+    setTimeout(updateNextProject, 60);
+  }
+  document.addEventListener("scroll", updateNextProject, { capture:true, passive:true });
+  window.addEventListener("resize", updateNextProject);
+  window.addEventListener("load", updateNextProject);
+  document.addEventListener("load", updateNextProject, true);
+  window.addEventListener("hashchange", scheduleNextProject);
+  document.addEventListener("click", scheduleNextProject, true);
+  document.addEventListener("keydown", scheduleNextProject, true);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(updateNextProject);
+  btn.addEventListener("click", function(){
+    var cur = document.querySelector(".view-detail.active");
+    if(!cur || cur.id === "view-tsujido") return;
+    var name = cur.id.replace("view-", "");
+    var cards = Array.prototype.slice.call(
+      document.querySelectorAll("#view-index .ix-card"));
+    var idx = -1;
+    for(var i = 0; i < cards.length; i++){
+      if(cards[i].getAttribute("data-open") === name){ idx = i; break; }
+    }
+    if(idx < 0 || !cards.length) return;
+    /* 遷移先で隠れたボタンにフォーカスを残さない */
+    btn.blur();
+    cards[(idx + 1) % cards.length].click();
+    scheduleNextProject();
+  });
+  updateNextProject();
+})();
 </script>
 </body>
 </html>
