@@ -1030,6 +1030,14 @@
      言語選択で切り替わる */
   .about-profile .about-copyright{
     border-top:.5px solid #111111; margin-top:calc(var(--info-block-gap) - .3656rem); padding-top:calc(var(--info-block-gap) - .3656rem); }
+  /* 著作権文の下にも同じ細い黒の横線を引き、その下に
+     サイトのデザインクレジットを1行置く。線の上下の間隔は
+     著作権文の区切りと全く同じにし、文字も著作権文と同じ
+     本文 (.txt) の大きさ・書体・色で、左揃えにする。
+     日英とも同じ表記のため言語で出し分けない */
+  .about-profile .about-design-credit{
+    border-top:.5px solid #111111; margin-top:calc(var(--info-block-gap) - .3656rem); padding-top:calc(var(--info-block-gap) - .3656rem); }
+  .about-profile .about-design-credit .txt{ text-align:left; }
   /* 略歴 (代表 大島彩 + 本文) とスタッフは about の中央列の
      続きに置く。本文は通常の本文サイズ (.8125rem / 1.9、
      .info-pane の統一ルール) で、小さい文字への上書きは
@@ -1585,7 +1593,7 @@
      その言語だけを表示する (.kg-jp / .kg-en で出し分け)。
      index のホバー (マウス操作時のみ): 詳細ページのある最初の
      5作品は画像がその作品の図面に切り替わり、押すと詳細へ行く。
-     WIP 3作品と AS 4作品は通常時、画像に文字を重ねず、ホバーで
+     WIP 4作品と AS 4作品は通常時、画像に文字を重ねず、ホバーで
      写真だけが消えて白地になり、黒文字の「WIP」/「AS」だけが
      出る。押すと拡大表示へ行き、カテゴリー内だけを矢印で
      移動できる (WIP はテキスト欄に「設計中」、AS はテキスト欄に
@@ -1700,7 +1708,7 @@
   /* WIP / AS作品: 通常時は画像に文字を重ねず、ホバーで
      写真だけが消えて白地になり、黒文字の「WIP」/「AS」だけが
      画像の中央に出る。押すとどちらも拡大表示へ行き
-     (WIP は3作品、AS は4作品のグループで矢印移動)、
+     (WIP は4作品、AS は4作品のグループで矢印移動)、
      AS の外部リンクは拡大表示のテキスト欄に置くため、
      画像の上には外部リンクのマークを置かない */
   .ix-mark{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
@@ -3110,6 +3118,9 @@
               <p class="txt rd-ja">当サイトに掲載される画像の著作権・肖像権等は当社または各権利所有者に帰属します。私的利用など法律により認められる範囲を超えて、無断で複製、改ざん、頒布することはできません。</p>
               <p class="txt rd-en">The copyrights and portrait rights of the images on this site belong to the Company or to the respective rights holders.</p>
             </div>
+            <div class="about-design-credit">
+              <p class="txt">web design: naoki igawa</p>
+            </div>
             </div>
             </div>
             </div>
@@ -3450,11 +3461,11 @@
        (.ix-divider) を入れる: 竣工 (BATHHOUSE / 59FU / 千駄木の住宅)
        → 横線 → プロジェクトとして終わったもの (弥彦村アート
        プロジェクト / 辻堂の減築) → 横線 → WIP (柴又のホテル /
-       N Studio / 2つの家の門扉) → 横線 → ASの4作品 (濱江段 /
+       N Studio / 2つの家の門扉 / オフィスの改修) → 横線 → ASの4作品 (濱江段 /
        米洲 / N studio / V&A) → 横線 → 学生の頃の3作品
        (支えられた記憶 / 4 windows / 空（カラ）)。項目名の文字は
        置かず、横線だけで分ける。グリッドの列構成は変えない。
-       最初の5作品は押すと詳細ページへ。WIP 3作品・AS 4作品・
+       最初の5作品は押すと詳細ページへ。WIP 4作品・AS 4作品・
        学生の頃の3作品は押すと拡大表示へ行き、カテゴリー内だけを
        矢印で移動できる (data-zoom-group)。AS区分の作品 (濱江段 /
        米洲 / N studio 2013 / V&A) と学生の頃の3点は images
@@ -3491,6 +3502,7 @@
         <button type="button" class="ix-card ix-card--wip" data-cat="hotel" data-zoom-group="wip"><span class="ix-media"><img class="ix-main" src="./img-136.jpg" alt="柴又のホテル" /><span class="ix-mark ix-mark--wip" aria-hidden="true">WIP</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">柴又のホテル</span><span class="kg-en">Hotel in Shibamata</span></span><span class="ix-line">hotel, 2025-</span></span></button>
         <button type="button" class="ix-card ix-card--wip" data-cat="photo-studio" data-zoom-group="wip"><span class="ix-media"><img class="ix-main" src="./img-104.jpg" alt="N Studio" /><span class="ix-mark ix-mark--wip" aria-hidden="true">WIP</span></span><span class="ix-lines"><span class="ix-line">N Studio</span><span class="ix-line">photo studio, 2025-</span></span></button>
         <button type="button" class="ix-card ix-card--wip" data-cat="exterior" data-zoom-group="wip"><span class="ix-media"><img class="ix-main" src="./img-133.jpg" alt="2つの家の門扉" /><span class="ix-mark ix-mark--wip" aria-hidden="true">WIP</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">2つの家の門扉</span><span class="kg-en">Gate for Two Houses</span></span><span class="ix-line">exterior, 2024-</span></span></button>
+        <button type="button" class="ix-card ix-card--wip" data-cat="office renovation" data-zoom-group="wip"><span class="ix-media"><img class="ix-main" src="./img-137.jpg" alt="オフィスの改修" /><span class="ix-mark ix-mark--wip" aria-hidden="true">WIP</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">オフィスの改修</span><span class="kg-en">Office Renovation</span></span><span class="ix-line">office, renovation, 2024-</span></span></button>
         <div class="ix-divider" aria-hidden="true"></div>
         <button type="button" class="ix-card ix-card--as" data-cat="cultural-center" data-zoom-group="as" data-ext="https://as-associates.jp/project/jut-complex"><span class="ix-media"><img class="ix-main" src="./img-134.jpg" data-photo="naoki igawa" alt="濱江段多目的センター" /><span class="ix-mark ix-mark--as" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">濱江段多目的センター<span class="ix-as-mark"> (AS)</span></span><span class="kg-en">Hamajiang Multi-purpose Center<span class="ix-as-mark"> (AS)</span></span></span><span class="ix-line">cultural center, 2017</span></span></button>
         <button type="button" class="ix-card ix-card--as" data-cat="shop" data-zoom-group="as" data-ext="https://as-associates.jp/"><span class="ix-media"><img class="ix-main" src="./img-135.jpg" alt="米洲日本橋店" /><span class="ix-mark ix-mark--as" aria-hidden="true">AS</span></span><span class="ix-lines"><span class="ix-line"><span class="kg-jp">米洲日本橋店<span class="ix-as-mark"> (AS)</span></span><span class="kg-en">Beishu Nihonbashi<span class="ix-as-mark"> (AS)</span></span></span><span class="ix-line">shop, 2014</span></span></button>
@@ -5149,7 +5161,8 @@ document.querySelectorAll(".ni-grid").forEach(function(grid){
 /* data-zoom-group の付いた要素は、クリックで拡大表示を開く。
    最初の5作品 (詳細ページのあるもの) は従来どおり詳細へ行き、
    詳細ページのない作品はカテゴリーごとのグループで開く:
-   WIP 3作品 (柴又のホテル / N Studio / 2つの家の門扉、
+   WIP 4作品 (柴又のホテル / N Studio / 2つの家の門扉 /
+   オフィスの改修、
    index のみ。トップの散らし画像には出さない)・AS 4作品・
    学生の頃の3作品。
    グループ内だけを表示範囲中央の矢印 / ←→ キー /
