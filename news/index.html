@@ -450,25 +450,31 @@
   html:has(#view-info.active) .info-bottom-links{ display:block; }
   .info-bottom-links a{ color:#111111; text-decoration:none; white-space:nowrap; }
   .info-bottom-links a:hover{ color:#a3a3a3; text-decoration:none; }
-  /* 作品詳細の右下の「next project」: 最後までスクロールした
-     ときだけ出す (JS が html.next-project-on を付け外しする)。
-     文字の大きさ・書体・色・行間・下余白 (--lang-pad) は
-     左下の言語選択「jp, en」および右下の「map, instagram」と
-     全く同じにし、下のラインを揃える。右端は画面右端から
-     --edge-offset で、PC の写真グリッドの右端・携帯版の
-     既存の右下表示の右端と一致する。ホバー時は他の文字と
-     同じグレー (#a3a3a3) で下線は付けない。拡大表示中
-     (詳細の全画面表示・index 形式の拡大表示) と携帯版
-     メニュー表示中は出さない */
-  .next-project{ display:none; position:fixed; right:var(--edge-offset); bottom:0;
+  /* 右下の「next project」(作品詳細) と「back to top」(トップ):
+     どちらも最後までスクロールしたときだけ出す
+     (JS が html.next-project-on / html.at-page-end を付け外しする)。
+     2つは全く同じ作りにする: 文字の大きさ・書体・色・行間・
+     下余白 (--lang-pad) は左下の言語選択「jp, en」および
+     右下の「map, instagram」と全く同じにし、下のラインを
+     揃える。右端は画面右端から --edge-offset で、PC の
+     写真グリッドの右端・携帯版の既存の右下表示の右端と
+     一致する。ホバー時は他の文字と同じグレー (#a3a3a3) で
+     下線は付けない。拡大表示中 (詳細の全画面表示・index 形式の
+     拡大表示) と携帯版メニュー表示中は出さない */
+  .next-project, .sixa-backtotop{ display:none; position:fixed; right:var(--edge-offset); bottom:0;
     margin:0; padding:0 0 var(--lang-pad); border:0; background:none; cursor:pointer;
     z-index:60; font:inherit; font-size:clamp(21px,1.6vw,27px); line-height:1.3;
     letter-spacing:.01em; color:#111111; white-space:nowrap; }
   html.next-project-on .next-project{ display:block; }
-  .next-project:hover{ color:#a3a3a3; text-decoration:none; }
+  /* トップページ (PC・携帯とも) は一番下までスクロールした
+     ときだけ右下に「back to top」を出す。携帯版ではこの位置に
+     出ていた「map, instagram」と置き換える (携帯ブロック参照) */
+  html.at-page-end:has(#view-projects.active):not(.mobile-menu-open) .sixa-backtotop{ display:block; }
+  .next-project:hover, .sixa-backtotop:hover{ color:#a3a3a3; text-decoration:none; }
   html:has(#lightbox:not([hidden])) .next-project,
   html:has(.view-detail.is-zoom) .next-project,
   html.mobile-menu-open .next-project{ display:none; }
+  html.at-page-end:has(#view-projects.active):has(#lightbox:not([hidden])) .sixa-backtotop{ display:none; }
   /* 辻堂の減築のあとは無し: 辻堂の詳細では最後まで
      スクロールしても「next project」を出さない
      (JS 側でも付けない。クラスが残っていても出ないよう
@@ -1759,8 +1765,9 @@
      ばらつき・下揃えのポケットがそのまま縮小されて再現され、
      1列中央寄せや大きい画像だけが1行に並ぶ状態にはならない。
      携帯版 (〜760px) は下の携帯表示ブロックの1点ずつの
-     ランダム配置のまま変えない。下部は本家の .backtotop
-     (中央・イタリック・padding:12px 0 80px) にする。 */
+     ランダム配置のまま変えない。下部の「back to top」は
+     作品詳細の「next project」と全く同じ作りで、
+     一番下までスクロールしたときに右下に出す。 */
   .sixa-thumbs{ text-align:center; line-height:0;
     padding:min(180px,12.5vw) min(36px,2.5vw) 0; }
   .sx-thumb{ display:block; width:100%; max-width:588px; margin:0 auto 40px;
@@ -1805,17 +1812,19 @@
   }
   @media(min-width:1800px){ .sx-thumb{ font-size:16px; line-height:20px; } }
 
-  /* 下部 (6a の .backtotop の並び): 中央に小さいセリフ文字だけを置く */
-  .sixa-bottom{ text-align:center; padding:24px 13px 0; }
+  /* トップ末尾の余白: 「back to top」自体は作品詳細の
+     「next project」と全く同じ作りで右下に固定表示する
+     (.next-project, .sixa-backtotop の共通指定参照) ため、
+     ここでは固定表示の文字 (行高 + 下余白 --lang-pad) が
+     最後の画像に重ならない分の高さだけを確保する。
+     上余白と .page の下余白を合わせた分が、最後の画像と
+     文字の間の空きになる */
+  .sixa-bottom{ padding:6px 0 calc(var(--lang-pad) + clamp(21px,1.6vw,27px) * 1.3); }
   .sixa-btm{ display:block; width:fit-content; margin:0 auto; background:none; border:0;
     padding:.3em .2em; font:inherit; font-size:16px; line-height:1.5;
     color:#111111; text-decoration:none; cursor:pointer; }
   a.sixa-btm:hover,button.sixa-btm:hover{ color:#a3a3a3; text-decoration:none; }
   .sixa-copy{ max-width:44em; margin:.8em auto 0; font-size:13px; line-height:1.9; text-align:left; color:#111111; }
-  .sixa-backtotop{ display:block; width:100%; background:none; border:0; cursor:pointer;
-    font:inherit; font-style:italic; font-size:16px; line-height:1.5; color:#111111;
-    text-align:center; padding:12px 0 80px; }
-  .sixa-backtotop:hover{ color:#a3a3a3; }
 
   /* ===== 作品詳細ページ (NAOKI IGAWA の作品ページの構成の再現) =====
      構成だけを参考にする: 左カラムに情報、右に写真グリッド (横3列)。
@@ -2555,6 +2564,19 @@
     html.at-page-end .info-bottom-links{ display:block; }
     html:has(#view-info.active):not(.at-page-end):not(.mobile-menu-open) .info-bottom-links{ display:none; }
     html:has(#lightbox:not([hidden])) .info-bottom-links{ display:none; }
+    /* トップページだけは、末尾で右下に出る「map, instagram」を
+       「back to top」に置き換える: map, instagram は出さず、
+       代わりに同じ右下の定位置 (右端 --edge-offset・下余白
+       --lang-pad・文字の大きさは言語選択「jp, en」と同寸) に
+       「back to top」を固定表示する。表示の条件は
+       map, instagram と同じ末尾到達 (html.at-page-end) で、
+       メニューを開いている間は従来どおり map, instagram を
+       出し、画像拡大表示中はどちらも出さない。
+       他のページの右下 map, instagram と作品詳細の
+       next project は変えない。.sixa-bottom は末尾の
+       余白として残し、固定表示の文字が最後の画像に
+       重ならないようにする */
+    html:has(#view-projects.active):not(.mobile-menu-open) .info-bottom-links{ display:none; }
     /* index の WIP / AS作品 (携帯版): タップでそのまま拡大表示へ
        行くため、タップで文字を出す中間状態は置かない。
        マークの大きさだけカード幅に合わせて連動させる */
@@ -5351,13 +5373,14 @@ window.addEventListener("popstate", function(){
 </script>
 
 <script>
-/* 携帯版: 全部のページで最後まで送ったら、info を押したときに
-   出る右下の「map, instagram」を同じ位置に出す。
+/* 携帯版は全部のページで、PC 版はトップページで、最後まで
+   送ったら右下の表示を出す (携帯版は info を押したときに出る
+   「map, instagram」を同じ位置に、トップでは PC・携帯とも
+   その代わりに「back to top」を出す)。
    スクロールする場所はページで違う (トップ / index / 作品詳細は
    窓、news は内側の .news-scroll、info の見出し4つの中身は
    内側の .info-layout) ため、表示中のページに合わせて
-   末尾かどうかを測り、html.at-page-end を付け外しする
-   (表示自体は携帯幅の CSS だけが行い、PC では何も出ない)。
+   末尾かどうかを測り、html.at-page-end を付け外しする。
    info の中身でもスクロールの途中では出さず、最下部まで
    送ったときだけ出す (メニュー表示中は CSS 側で常に出す)。
    ページ切替・見出し切替・言語切替・情報の開閉・入力での
@@ -5366,9 +5389,11 @@ window.addEventListener("popstate", function(){
 (function(){
   function updateEndLinks(){
     var root = document.documentElement;
-    if(window.innerWidth > 760){ root.classList.remove("at-page-end"); return; }
     var cur = document.querySelector(".view.active");
     if(!cur){ root.classList.remove("at-page-end"); return; }
+    if(window.innerWidth > 760 && cur.id !== "view-projects"){
+      root.classList.remove("at-page-end"); return;
+    }
     var atEnd;
     if(cur.id === "view-news" || cur.id === "view-info"){
       var sc = cur.querySelector(cur.id === "view-news" ? ".news-scroll" : ".info-layout");
